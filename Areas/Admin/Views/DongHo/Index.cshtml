@@ -1,0 +1,44 @@
+@model List<DongHo>
+@{ ViewData["Title"] = "Quản lý đồng hồ"; }
+<section class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Danh sách đồng hồ (@Model.Count)</h2>
+            <div class="d-flex align-items-center gap-2">
+                <form method="get"><input type="search" class="form-control form-control-sm" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm tên…" /></form>
+                <a class="btn btn-primary btn-sm" asp-action="Create">Thêm đồng hồ</a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle text-nowrap mb-0">
+                <thead><tr><th>Ảnh</th><th>Tên</th><th>Thương hiệu</th><th>Loại máy</th><th>Giá</th><th>Tồn</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td><img class="rounded-2 object-fit-cover bg-body-secondary" width="44" height="44" src="@Url.Product(d.AnhBia)" alt="" /></td>
+                        <td>@d.TenDH</td>
+                        <td>@d.TenTH</td>
+                        <td>@d.TenLM</td>
+                        <td>@d.GiaHienTaiText @if (d.GiaKhuyenMai.HasValue) { <s class="text-body-secondary small ms-1">@d.GiaBanText</s> }</td>
+                        <td>@d.SoLuongTon</td>
+                        <td>
+                            @if (d.TrangThai == 0) { <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Ngừng bán</span> }
+                            else if (d.SoLuongTon == 0) { <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Hết hàng</span> }
+                            else if (d.SoLuongTon < 10) { <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Sắp hết</span> }
+                            else { <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Đang bán</span> }
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <a asp-action="Edit" asp-route-id="@d.MaDH">Sửa</a>
+                                <form asp-action="Toggle" asp-route-id="@d.MaDH" method="post"><button type="submit" class="btn btn-link p-0">@(d.TrangThai == 1 ? "Ngừng bán" : "Bán lại")</button></form>
+                                <form asp-action="Delete" asp-route-id="@d.MaDH" method="post" onsubmit="return confirm('Xóa hẳn “@d.TenDH”?');"><button type="submit" class="btn btn-link link-danger p-0">Xóa</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,34 @@
+@model List<MaGiamGia>
+@{ ViewData["Title"] = "Mã giảm giá"; }
+<section class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <p class="text-body-secondary mb-0">Mã được kiểm tra lại ở máy chủ mỗi lần xem giỏ và khi đặt hàng. Hủy đơn sẽ trả lại 1 lượt.</p>
+            <a class="btn btn-primary rounded-pill px-4" asp-action="Create">Thêm mã</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle text-nowrap mb-0">
+                <thead><tr><th>Mã</th><th>Ưu đãi</th><th>Đơn tối thiểu</th><th>Còn lại</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td><b>@g.Ma</b></td>
+                        <td>@g.MoTaGiam</td>
+                        <td>@DongHo.Money(g.DonToiThieu)</td>
+                        <td>@g.SoLuong</td>
+                        <td>@(g.HetHan?.ToString("dd/MM/yyyy") ?? "Không giới hạn")</td>
+                        <td><span class="badge rounded-pill text-bg-@(g.TrangThai == 1 ? "success" : "secondary")">@(g.TrangThai == 1 ? "Đang bật" : "Đã tắt")</span></td>
+                        <td>
+                            <form asp-action="Toggle" method="post">
+                                <input type="hidden" name="id" value="@g.MaGG" /><input type="hidden" name="trangThai" value="@(g.TrangThai == 1 ? 0 : 1)" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">@(g.TrangThai == 1 ? "Tắt" : "Bật")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] – Chrono Đồng hồ</title>
+    <meta name="description" content="Chrono – đồng hồ chính hãng, có phiếu bảo hành, đổi trả trong 7 ngày, giao hàng toàn quốc." />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <meta name="theme-color" content="#0F3D3A" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div class="bg-primary text-white text-center small py-2 px-3">
+        Đồng hồ chính hãng, có phiếu bảo hành – giao hàng toàn quốc.
+        <a class="link-warning fw-semibold ms-2" asp-controller="Shop" asp-action="Index">Xem cửa hàng</a>
+    </div>
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+        <div class="container-xxl">
+            <a class="navbar-brand brand fs-4 text-primary" asp-controller="Home" asp-action="Index">CHRONO</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Index">Cửa hàng</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="TuVan" asp-action="Index">Tư vấn</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="gioi-thieu">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#lien-he">Liên hệ</a></li>
+                </ul>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3 mt-lg-0">
+                    <form asp-controller="Shop" asp-action="Index" method="get" role="search" class="flex-grow-1 flex-lg-grow-0" data-goiy="@Url.Action("Goiy", "Shop")">
+                        <input type="search" name="tuKhoa" class="form-control rounded-pill" placeholder="Tìm tên đồng hồ…" aria-label="Tìm đồng hồ" />
+                    </form>
+                    @{ var soGio = GioHang.Count(Context.Session); }
+                    <a class="btn btn-outline-primary rounded-circle position-relative d-inline-flex align-items-center justify-content-center p-0" style="width:38px;height:38px" asp-controller="Cart" asp-action="Index" aria-label="Giỏ hàng (@soGio sản phẩm)" title="Giỏ hàng">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+                        @if (soGio > 0) { <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-warning">@soGio</span> }
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        if (User.IsInRole(AppRoles.Admin))
+                        {
+                            <a class="btn btn-sm btn-outline-primary rounded-pill" asp-area="Admin" asp-controller="Home" asp-action="Index">Quản trị</a>
+                        }
+                        <a class="small text-nowrap" asp-controller="YeuThich" asp-action="Index">Yêu thích</a>
+                        <a class="small text-nowrap" asp-controller="DonHang" asp-action="Index">Đơn của tôi</a>
+                        <span class="small text-body-secondary text-nowrap">Xin chào, <b class="text-primary">@(User.FindFirst("HoTen")?.Value ?? User.Identity.Name)</b></span>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Đăng xuất</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-outline-primary rounded-pill" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                        <a class="btn btn-sm btn-primary rounded-pill" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <partial name="_Toasts" />
+    <main class="flex-grow-1">@RenderBody()</main>
+
+    <footer id="lien-he" class="bg-primary text-white-50 py-5 mt-5">
+        <div class="container-xxl">
+            <div class="row g-4">
+                <div class="col-md-4"><strong class="text-white">CHRONO</strong><p class="mb-0 mt-2">Đồng hồ chính hãng, đổi trả trong 7 ngày.</p></div>
+                <div class="col-md-4"><strong class="text-white">Liên hệ</strong><p class="mb-0 mt-2">Hotline 1900 0000<br />hotro@chrono.vn</p></div>
+                <div class="col-md-4"><strong class="text-white">Đồ án Lập trình web</strong><p class="mb-0 mt-2">Quản lý mặt hàng đồng hồ<br />ASP.NET Core MVC · Entity Framework Core · Areas</p></div>
+            </div>
+        </div>
+    </footer>
+    <div id="compareBar" class="d-none position-fixed bottom-0 start-50 translate-middle-x mb-3 bg-primary text-white rounded-pill shadow-lg px-4 py-2 align-items-center gap-3" style="z-index:1040" data-url="@Url.Action("SoSanh", "Shop")">
+        <span><b data-count>0</b>/3 đồng hồ</span>
+        <a class="btn btn-warning btn-sm rounded-pill disabled" href="#">So sánh</a>
+        <button type="button" class="btn btn-sm btn-link text-white-50 p-0">Xóa</button>
+    </div>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="quickView" aria-label="Xem nhanh sản phẩm" style="--bs-offcanvas-width:440px">
+        <div class="offcanvas-header pb-0"><button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Đóng"></button></div>
+        <div class="offcanvas-body"></div>
+    </div>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/img-fallback.js" asp-append-version="true"></script>
+</body>
+</html>
