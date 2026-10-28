@@ -47,8 +47,11 @@
                         {
                             <a class="btn btn-sm btn-outline-primary rounded-pill" asp-area="Admin" asp-controller="Home" asp-action="Index">Quản trị</a>
                         }
-                        <a class="small text-nowrap" asp-controller="YeuThich" asp-action="Index">Yêu thích</a>
-                        <a class="small text-nowrap" asp-controller="DonHang" asp-action="Index">Đơn của tôi</a>
+                        else
+                        {
+                            <a class="small text-nowrap" asp-controller="YeuThich" asp-action="Index">Yêu thích</a>
+                            <a class="small text-nowrap" asp-controller="DonHang" asp-action="Index">Đơn của tôi</a>
+                        }
                         <span class="small text-body-secondary text-nowrap">Xin chào, <b class="text-primary">@(User.FindFirst("HoTen")?.Value ?? User.Identity.Name)</b></span>
                         <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                             <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Đăng xuất</button>
