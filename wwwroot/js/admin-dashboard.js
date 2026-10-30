@@ -2,6 +2,7 @@
 (function () {
     const S = window.CHRONO_STATS;
     if (!S || typeof Chart === 'undefined') return;
+    Chart.defaults.animation = false;
 
     const C = { forest: '#0F3D3A', teal: '#2F7F78', brass: '#B8893B', sand: '#E3C98A', red: '#C8433F', amber: '#E0A93B', grey: '#9AA7A4', grid: '#E6ECEA', text: '#546664' };
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

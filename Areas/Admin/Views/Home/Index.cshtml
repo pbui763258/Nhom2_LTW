@@ -158,6 +158,6 @@
 
 @section Scripts {
     <script src="~/js/lib/chart.umd.js" asp-append-version="true"></script>
-    <script>window.CHRONO_STATS = @Json.Serialize(stats);</script>
+    <script>window.CHRONO_STATS = @Html.Raw(Json.Serialize(stats));</script>
     <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
 }
