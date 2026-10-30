@@ -26,7 +26,9 @@ public class DonHang
     public string? GhiChu { get; set; }
     public string? PhuongThucTT { get; set; }   // COD | CK
     public string? MaGiamGia { get; set; }      // mã đã dùng (nếu có)
-    public decimal? TienGiam { get; set; }      // TongTien là số tiền sau khi giảm
+    public decimal? TienGiam { get; set; }      
+    public int TrangThaiThanhToan { get; set; } = 0;
+    public int? MaNVXuLy { get; set; }
     [NotMapped] public List<LichSuDon> LichSu { get; set; } = new();   // chỉ nạp khi xem chi tiết 1 đơn
     public List<ChiTietDonHang> ChiTiets { get; set; } = new();       // quan hệ EF
     [NotMapped] public List<DonHangItem> Items { get; set; } = new(); // dữ liệu hiển thị (kèm tên đồng hồ), repository điền vào
