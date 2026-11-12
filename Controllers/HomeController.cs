@@ -1,38 +1,31 @@
-using ChronoWatch.Models;
-using ChronoWatch.Repositories;
-using ChronoWatch.Services;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using ChronoWatch.Models;
+
 namespace ChronoWatch.Controllers;
 
-// Trang người dùng -> _LayoutUser (khai báo trong Views/_ViewStart.cshtml)
 public class HomeController : Controller
 {
-    private readonly IDongHoRepository _dongHo;
-    private readonly IDanhMucRepository _danhMuc;
-    public HomeController(IDongHoRepository dongHo, IDanhMucRepository danhMuc)
+    private readonly ILogger<HomeController> _logger;
+
+    public HomeController(ILogger<HomeController> logger)
     {
-        _dongHo = dongHo; _danhMuc = danhMuc;
+        _logger = logger;
     }
 
     public IActionResult Index()
     {
-        var vm = new HomeViewModel
-        {
-            Moi = _dongHo.Search(new ShopFilter { SoDong = 8 }).Items,
-            KhuyenMai = _dongHo.GetKhuyenMai(4),
-            BanChay = _dongHo.GetBanChay(4),
-            DaXem = _dongHo.GetByIds(DaXem.Get(HttpContext.Session).Take(4)),
-            ThuongHieus = _danhMuc.GetAll("thuonghieu", onlyActive: true),
-            LoaiMays = _danhMuc.GetAll("loaimay", onlyActive: true)
-        };
-        return View(vm);
+        return View();
     }
 
-    // Trang lỗi chung (404, 500...) - Program.cs chuyển mọi mã lỗi HTTP về đây
-    public IActionResult Loi(int code = 500)
+    public IActionResult Privacy()
     {
-        Response.StatusCode = code is >= 400 and < 600 ? code : 500;
-        return View(code);
+        return View();
     }
-    public IActionResult Error() => Loi(500);
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
 }

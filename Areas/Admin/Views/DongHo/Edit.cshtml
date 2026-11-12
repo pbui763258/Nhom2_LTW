@@ -1,8 +1,0 @@
-@model DongHo
-@{ ViewData["Title"] = "Sửa đồng hồ"; }
-<section class="card rounded-4 shadow-sm">
-    <form class="card-body p-4" asp-action="Edit" method="post" enctype="multipart/form-data">
-        <input type="hidden" asp-for="MaDH" />
-        <partial name="_DongHoForm" model="Model" />
-    </form>
-</section>

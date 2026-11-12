@@ -1,10 +1,6 @@
 using System.Security.Cryptography;
 namespace ChronoWatch.Services;
 
-/// <summary>
-/// Băm mật khẩu bằng PBKDF2-SHA256 (có sẵn trong .NET, không cần cài thêm gói).
-/// Định dạng lưu trong DB:  PBKDF2$số-lần-lặp$salt(base64)$hash(base64)
-/// </summary>
 public static class PasswordHasher
 {
     private const int Iterations = 210_000;
@@ -29,6 +25,9 @@ public static class PasswordHasher
             var actual = Rfc2898DeriveBytes.Pbkdf2(password, salt, iter, HashAlgorithmName.SHA256, expected.Length);
             return CryptographicOperations.FixedTimeEquals(actual, expected);   // so sánh thời gian cố định
         }
-        catch (FormatException) { return false; }
+        catch (FormatException) 
+        { 
+            return false;
+        }
     }
 }
