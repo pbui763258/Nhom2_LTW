@@ -8,6 +8,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<ChronoDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ChronoDb")));
+builder.Services.AddScoped<ChronoWatch.Repositories.IThongKeRepository, ChronoWatch.Repositories.ThongKeRepository>();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSession(options =>

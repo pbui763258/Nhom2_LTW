@@ -1,0 +1,163 @@
+@model ChronoWatch.ViewModels.ThongKeViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+    var vi = new System.Globalization.CultureInfo("vi-VN");
+    var hoTen = User.FindFirst("HoTen")?.Value ?? "Admin";
+    var thang = Model.DoanhThuThang;
+
+    // So sánh doanh thu tháng gần nhất với tháng liền trước (chỉ khi 2 tháng liên tiếp nhau)
+    string? delta = null; var deltaUp = true;
+    if (thang.Count >= 2)
+    {
+        var a = thang[^1]; var b = thang[^2];
+        if ((a.Nam * 12 + a.Thang) - (b.Nam * 12 + b.Thang) == 1 && b.DoanhThu > 0)
+        {
+            var pct = (double)((a.DoanhThu - b.DoanhThu) / b.DoanhThu * 100);
+            deltaUp = pct >= 0;
+            delta = (pct >= 0 ? "+" : "") + pct.ToString("0.#", vi) + "% so với tháng trước";
+        }
+    }
+
+    string Short(decimal v) =>
+        v >= 1_000_000_000m ? (v / 1_000_000_000m).ToString("0.##", vi) + " tỷ₫" :
+        v >= 1_000_000m     ? (v / 1_000_000m).ToString("0.#", vi) + " triệu₫" :
+        DongHo.Money(v);
+
+    // Dữ liệu cho Chart.js (admin-dashboard.js đọc từ window.CHRONO_STATS)
+    var stats = new
+    {
+        thang = new { labels = thang.Select(t => t.Nhan), doanhThu = thang.Select(t => t.DoanhThu), soDon = thang.Select(t => t.SoDon) },
+        trangThai = new { labels = Model.TrangThaiDon.Select(t => t.Nhan), values = Model.TrangThaiDon.Select(t => t.GiaTri) },
+        banChay = new { labels = Model.BanChay.Select(t => t.Nhan), values = Model.BanChay.Select(t => t.GiaTri) },
+        thuongHieu = new { labels = Model.TheoThuongHieu.Select(t => t.Ten), daBan = Model.TheoThuongHieu.Select(t => t.DaBan), ton = Model.TheoThuongHieu.Select(t => t.Ton) }
+    };
+}
+
+<section class="card bg-primary bg-gradient text-white border-0 rounded-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3 p-4">
+        <div>
+            <p class="small text-warning text-capitalize mb-1">@DateTime.Now.ToString("dddd, dd/MM/yyyy", vi)</p>
+            <h2 class="h3 mb-1">Xin chào, @hoTen 👋</h2>
+            <p class="mb-0 opacity-75">
+                @if (Model.DonChoXuLy > 0) { <text>Hiện có <b>@Model.DonChoXuLy đơn hàng</b> đang chờ xử lý.</text> }
+                else { <text>Không có đơn nào đang chờ xử lý. Cửa hàng đang rất ổn!</text> }
+            </p>
+        </div>
+        <a class="btn btn-light" asp-controller="DongHo" asp-action="Create">+ Thêm đồng hồ</a>
+    </div>
+</section>
+
+<section class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3">
+        <div class="col">
+            <article class="card h-100 rounded-4 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-primary-subtle text-primary" style="width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7" /><polyline points="15 7 21 7 21 13" /></svg></span>
+                    <div class="text-break">
+                        <div class="small text-body-secondary">Doanh thu (đơn đã giao)</div>
+                        <strong class="d-block fs-4 font-display lh-sm text-break" title="@DongHo.Money(Model.TongDoanhThu)">@Short(Model.TongDoanhThu)</strong>
+                        @if (delta != null) { <span class="small fw-semibold @(deltaUp ? "text-success" : "text-danger")">@(deltaUp ? "▲" : "▼") @delta</span> }
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col">
+            <article class="card h-100 rounded-4 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-info-subtle text-info-emphasis" style="width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg></span>
+                    <div class="text-break">
+                        <div class="small text-body-secondary">Tổng đơn hàng</div>
+                        <strong class="d-block fs-4 font-display lh-sm text-break">@Model.TongDon.ToString("N0", vi)</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col">
+            <article class="card h-100 rounded-4 shadow-sm @(Model.DonChoXuLy > 0 ? "border-warning bg-warning-subtle" : "")">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-warning-subtle text-warning-emphasis" style="width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+                    <div class="text-break">
+                        <div class="small text-body-secondary">Đơn chờ xử lý</div>
+                        <strong class="d-block fs-4 font-display lh-sm text-break">@Model.DonChoXuLy.ToString("N0", vi)</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col">
+            <article class="card h-100 rounded-4 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-secondary-subtle text-secondary-emphasis" style="width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.6 3.5 5.7" /></svg></span>
+                    <div class="text-break">
+                        <div class="small text-body-secondary">Khách hàng</div>
+                        <strong class="d-block fs-4 font-display lh-sm text-break">@Model.SoKhachHang.ToString("N0", vi)</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col">
+            <article class="card h-100 rounded-4 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="d-flex align-items-center justify-content-center flex-shrink-0 rounded-3 bg-danger-subtle text-danger-emphasis" style="width:46px;height:46px"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.5" /><path d="M12 9.5V12l1.8 1M9 6.5 9.6 3h4.8L15 6.5M9 17.5l.6 3.5h4.8l.6-3.5" /></svg></span>
+                    <div class="text-break">
+                        <div class="small text-body-secondary">Đồng hồ đang bán</div>
+                        <strong class="d-block fs-4 font-display lh-sm text-break">@Model.SoDongHoDangBan.ToString("N0", vi)</strong>
+                    </div>
+                </div>
+            </article>
+        </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-xl-8">
+        <div class="card h-100 rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-0">Doanh thu theo tháng</h2><p class="small text-body-secondary mb-3">Cột: doanh thu · Đường: số đơn đã giao</p>
+            @if (thang.Count > 0) { <div class="position-relative" style="height:300px"><canvas id="chartDoanhThu" role="img" aria-label="Biểu đồ doanh thu và số đơn theo tháng"></canvas></div> }
+            else { <p class="text-center text-body-secondary py-5 mb-0">Chưa có đơn đã giao.</p> }
+        </div></div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100 rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-0">Trạng thái đơn hàng</h2><p class="small text-body-secondary mb-3">Tỷ lệ theo số đơn</p>
+            @if (Model.TrangThaiDon.Count > 0) { <div class="position-relative" style="height:300px"><canvas id="chartTrangThai" role="img" aria-label="Biểu đồ tròn trạng thái đơn hàng"></canvas></div> }
+            else { <p class="text-center text-body-secondary py-5 mb-0">Chưa có đơn hàng.</p> }
+        </div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100 rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-0">Đồng hồ bán chạy nhất</h2><p class="small text-body-secondary mb-3">Top 5 theo số lượng (không tính đơn hủy)</p>
+            @if (Model.BanChay.Count > 0) { <div class="position-relative" style="height:300px"><canvas id="chartBanChay" role="img" aria-label="Biểu đồ cột ngang top đồng hồ bán chạy"></canvas></div> }
+            else { <p class="text-center text-body-secondary py-5 mb-0">Chưa có dữ liệu bán hàng.</p> }
+        </div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100 rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h5 mb-0">Đã bán &amp; tồn kho theo thương hiệu</h2><p class="small text-body-secondary mb-3">So sánh lượng bán ra và lượng còn trong kho</p>
+            @if (Model.TheoThuongHieu.Count > 0) { <div class="position-relative" style="height:300px"><canvas id="chartThuongHieu" role="img" aria-label="Biểu đồ cột đã bán và tồn kho theo thương hiệu"></canvas></div> }
+            else { <p class="text-center text-body-secondary py-5 mb-0">Chưa có thương hiệu.</p> }
+        </div></div>
+    </div>
+
+    <div class="col-12">
+        <div class="card rounded-4 shadow-sm"><div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div><h2 class="h5 mb-0">Sắp hết hàng</h2><p class="small text-body-secondary mb-0">Đồng hồ đang bán có tồn kho từ 5 trở xuống</p></div>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="DongHo" asp-action="Index">Quản lý đồng hồ</a>
+            </div>
+            @if (Model.SapHet.Count > 0)
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 gx-5">
+                    @foreach (var t in Model.SapHet)
+                    {
+                        <div class="col d-flex justify-content-between align-items-center border-bottom py-2"><span>@t.Nhan</span><span class="badge rounded-pill @(t.GiaTri == 0 ? "bg-danger-subtle text-danger-emphasis" : "bg-warning-subtle text-warning-emphasis")">@(t.GiaTri == 0 ? "Hết hàng" : "Còn " + t.GiaTri)</span></div>
+                    }
+                </div>
+            }
+            else { <p class="text-center text-body-secondary py-5 mb-0">Tồn kho đều ổn 🎉</p> }
+        </div></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/lib/chart.umd.js" asp-append-version="true"></script>
+    <script>window.CHRONO_STATS = @Html.Raw(Json.Serialize(stats));</script>
+    <script src="~/js/admin-dashboard.js" asp-append-version="true"></script>
+}
