@@ -1,125 +1,22 @@
-/* Theme Chrono trên nền Bootstrap 5.3 — chỉ đổi màu thương hiệu, KHÔNG viết lại component.
-   Xanh rêu = primary, đồng thau = warning. Mọi giao diện còn lại dùng class Bootstrap trong view. */
-:root {
-    --bs-primary: #0F3D3A;  --bs-primary-rgb: 15,61,58;
-    --bs-warning: #B8893B;  --bs-warning-rgb: 184,137,59;
-    --bs-primary-bg-subtle: #DDEBE8;  --bs-primary-text-emphasis: #0A2B29;  --bs-primary-border-subtle: #B5CFCB;
-    --bs-warning-bg-subtle: #F6EAD0;  --bs-warning-text-emphasis: #6B4F1C;  --bs-warning-border-subtle: #E3C98A;
-    --bs-link-color-rgb: 15,61,58;  --bs-link-hover-color-rgb: 143,106,43;
-    --bs-body-color: #11201F;  --bs-border-color: #D5DCDA;
-    --bs-body-font-family: 'Be Vietnam Pro', system-ui, sans-serif;
-}
-/* Chỉ <body> xám nhạt; KHÔNG đổi --bs-body-bg vì card/input/table của Bootstrap lấy màu nền từ biến đó */
-body { background-color: #EEF1F0; }
-h1, h2, h3, .font-display { font-family: 'Josefin Sans', 'Be Vietnam Pro', sans-serif; }
-.brand { font-family: 'Josefin Sans', sans-serif; font-weight: 700; letter-spacing: .28em; }
-.pre-line { white-space: pre-line; }
-
-/* Bootstrap viết cứng màu xanh dương ở cấp component -> trỏ lại về màu Chrono */
-.btn-primary { --bs-btn-bg: #0F3D3A; --bs-btn-border-color: #0F3D3A; --bs-btn-hover-bg: #0A2B29; --bs-btn-hover-border-color: #0A2B29;
-               --bs-btn-active-bg: #0A2B29; --bs-btn-active-border-color: #0A2B29; --bs-btn-disabled-bg: #0F3D3A; --bs-btn-disabled-border-color: #0F3D3A; }
-.btn-outline-primary { --bs-btn-color: #0F3D3A; --bs-btn-border-color: #0F3D3A; --bs-btn-hover-bg: #0F3D3A; --bs-btn-hover-border-color: #0F3D3A;
-               --bs-btn-active-bg: #0F3D3A; --bs-btn-active-border-color: #0F3D3A; --bs-btn-disabled-color: #0F3D3A; --bs-btn-disabled-border-color: #0F3D3A; }
-.btn-warning { --bs-btn-color: #fff; --bs-btn-bg: #B8893B; --bs-btn-border-color: #B8893B; --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #8F6A2B; --bs-btn-hover-border-color: #8F6A2B;
-               --bs-btn-active-color: #fff; --bs-btn-active-bg: #8F6A2B; --bs-btn-active-border-color: #8F6A2B; }
-.nav-pills { --bs-nav-pills-link-active-bg: #B8893B; }
-.pagination { --bs-pagination-color: #0F3D3A; --bs-pagination-hover-color: #0F3D3A; --bs-pagination-focus-color: #0F3D3A;
-              --bs-pagination-active-bg: #0F3D3A; --bs-pagination-active-border-color: #0F3D3A; }
-.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #B8893B; box-shadow: 0 0 0 .25rem rgba(184,137,59,.25); }
-.form-check-input:checked { background-color: #0F3D3A; border-color: #0F3D3A; }
-
-/* ASP.NET tự thêm các class này khi validate phía server -> cho giống Bootstrap */
-.input-validation-error { border-color: var(--bs-form-invalid-border-color, #dc3545); }
-.field-validation-error { color: var(--bs-danger); font-size: .875em; }
-.validation-summary-valid { display: none; }
-.validation-summary-errors ul { margin: 0; padding-left: 1.1rem; }
-
-/* ---- Thẻ sản phẩm, ô thương hiệu ---- */
-.letter-spacing { letter-spacing: .12em; }
-.product-card { transition: transform .2s ease, box-shadow .2s ease; }
-.product-card:hover { transform: translateY(-4px); box-shadow: 0 .75rem 1.5rem rgba(15,61,58,.16) !important; }
-.product-thumb { overflow: hidden; }
-.product-thumb img { transition: transform .35s ease; }
-.product-card:hover .product-thumb img { transform: scale(1.06); }
-.product-name { min-height: 2.6em; }
-.brand-tile { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
-.brand-tile:hover { transform: translateY(-3px); border-color: var(--bs-warning) !important; box-shadow: 0 .5rem 1rem rgba(15,61,58,.12); }
-.brand-logo { width: 100%; max-width: 180px; height: 56px; object-fit: contain; }
-@media (prefers-reduced-motion: reduce) {
-    .product-card, .product-thumb img, .brand-tile { transition: none; }
-    .product-card:hover, .brand-tile:hover { transform: none; }
-    .product-card:hover .product-thumb img { transform: none; }
+html {
+  font-size: 14px;
 }
 
-/* ---- Chuyển cảnh và hiệu ứng ---- */
-/* Chuyển trang mượt (View Transitions): Chrome/Edge/Safari mới; trình duyệt khác bỏ qua, vẫn chạy bình thường */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation: .2s ease both vt-out; }
-    ::view-transition-new(root) { animation: .35s ease both rise; }
-    body > .navbar { view-transition-name: site-nav; }   /* thanh menu đứng yên khi chuyển trang */
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
 }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 
-.anim-up { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }   /* phần đầu trang chủ */
-.anim-delay { animation-delay: .15s; }
-
-/* hiện dần khi cuộn tới (class do site.js thêm vào) */
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
-.reveal.in { opacity: 1; transform: none; }
-.img-wait { opacity: 0; }
-.product-thumb img { transition: transform .35s ease, opacity .5s ease; }
-
-@media (prefers-reduced-motion: reduce) { .anim-up { animation: none; } }
-body.leaving { opacity: 0; transition: opacity .18s ease; }
-
-/* ---- Làm đẹp phần hiển thị sản phẩm ---- */
-main h2.text-primary { position: relative; padding-bottom: .6rem; }
-main h2.text-primary::after { content: ""; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 3px; border-radius: 2px; background: var(--bs-warning); }
-.product-card .card-body { padding: 1.1rem 1.25rem 1.25rem; }
-.product-card .product-thumb { background: radial-gradient(circle at 50% 40%, #fff, #E3E9E7); }
-.thumb { cursor: pointer; opacity: .7; transition: opacity .15s, border-color .15s; }
-.thumb:hover, .thumb.active { opacity: 1; border-color: var(--bs-warning) !important; }
-
-/* Nút "Xem nhanh": hiện khi rê chuột/focus; màn hình cảm ứng luôn hiện */
-.quick-btn { opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; }
-.product-card:hover .quick-btn, .quick-btn:focus-visible { opacity: 1; transform: translate(-50%, 0); }
-@media (hover: none) { .quick-btn { opacity: 1; transform: translate(-50%, 0); } }
-.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* Gợi ý (tooltip) trong trang admin: nhãn có gợi ý gạch chấm */
-label[data-bs-toggle="tooltip"] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
-
-/* ---- Trang chi tiết: phóng to ảnh khi rê chuột, tab ---- */
-@media (hover: hover) {
-    .zoom-box { cursor: zoom-in; }
-    .zoom-box img { transition: transform .25s ease; transform-origin: var(--zx, 50%) var(--zy, 50%); }
-    .zoom-box:hover img { transform: scale(1.9); }
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
-.nav-tabs { --bs-nav-link-color: #546664; --bs-nav-link-hover-color: #0F3D3A; --bs-nav-tabs-link-active-color: #0F3D3A; }
-.nav-tabs .nav-link.active { font-weight: 600; border-bottom-color: transparent; box-shadow: inset 0 3px 0 var(--bs-warning); }
-.breadcrumb { --bs-breadcrumb-divider-color: #8A9A97; }
 
-/* ---- Khung xương (skeleton) khi ảnh sản phẩm đang tải ---- */
-.product-thumb:has(img.img-wait) { background: linear-gradient(100deg, #E3E9E7 30%, #F4F7F6 50%, #E3E9E7 70%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
-@keyframes shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .product-thumb:has(img.img-wait) { animation: none; } }
+html {
+  position: relative;
+  min-height: 100%;
+}
 
-/* ---- Phân trang dạng viên thuốc ---- */
-.pagination-pills .page-link { border-radius: 50rem !important; min-width: 2.5rem; text-align: center; border-color: transparent; background: transparent; }
-.pagination-pills .page-item.active .page-link { background: var(--bs-primary); color: #fff; }
-.pagination-pills .page-link:hover { background: var(--bs-primary-bg-subtle); }
-
-/* ---- Điện thoại: lưới 2 cột, thẻ gọn lại ---- */
-@media (max-width: 575.98px) {
-    .product-card .card-body { padding: .75rem; }
-    .product-card .position-absolute.m-3 { margin: .5rem !important; }
-    .product-card .quick-btn { display: none; }                  /* chạm vào thẻ là sang trang chi tiết */
-    .product-card .compare-tick { font-size: .7rem; padding: .3rem .4rem; }
-    .product-card .product-specs { display: none; }
-    .product-card .product-name { font-size: .9rem; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .product-card .letter-spacing { font-size: .7rem; letter-spacing: .08em; }
-    .product-card strong.fs-5 { font-size: 1rem !important; }
-    .product-card .btn-sm { font-size: .8rem; padding: .3rem .4rem; }
+body {
+  margin-bottom: 60px;
 }
