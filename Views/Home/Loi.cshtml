@@ -1,0 +1,12 @@
+@model int
+@{
+    var khongThay = Model == 404;
+    ViewData["Title"] = khongThay ? "Không tìm thấy trang" : "Có lỗi xảy ra";
+}
+<div class="container-xxl py-5 text-center">
+    <p class="display-1 fw-bold font-display text-warning mb-0">@Model</p>
+    <h1 class="h3 text-primary mb-3">@(khongThay ? "Không tìm thấy trang bạn cần" : "Có lỗi xảy ra")</h1>
+    <p class="text-body-secondary mb-4">@(khongThay ? "Đường dẫn có thể đã đổi hoặc sản phẩm không còn bán." : "Hệ thống đang gặp sự cố, bạn hãy thử lại sau ít phút.")</p>
+    <a class="btn btn-warning rounded-pill px-4 me-2" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+    <a class="btn btn-outline-primary rounded-pill px-4" asp-controller="Shop" asp-action="Index">Xem cửa hàng</a>
+</div>

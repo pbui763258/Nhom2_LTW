@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<ChronoWatch.Repositories.IYeuThichRepository, ChronoWatch.Repositories.YeuThichRepository>();
+
 builder.Services.AddDbContext<ChronoDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ChronoDb")));
 builder.Services.AddScoped<ChronoWatch.Repositories.IThongKeRepository, ChronoWatch.Repositories.ThongKeRepository>();
