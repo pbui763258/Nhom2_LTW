@@ -1,0 +1,152 @@
+@model ChronoWatch.ViewModels.ShopViewModel
+@{
+    ViewData["Title"] = "Cửa hàng";
+    var f = Model.Filter;
+}
+<div class="container-xxl py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <form method="get" asp-action="Index" class="card rounded-4 sticky-lg-top" style="top:5rem">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 text-primary mb-0">Bộ lọc</h2>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#boLoc" aria-expanded="false" aria-controls="boLoc">Hiện / ẩn</button>
+                    </div>
+                    <div class="collapse d-lg-block" id="boLoc">
+
+                    <fieldset class="mb-3">
+                        <legend class="fs-6 text-body-secondary">Thương hiệu</legend>
+                        @foreach (var t in Model.ThuongHieus)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="maTH" value="@t.MaTh" id="th-@t.MaTh" checked="@f.MaTH.Contains(t.MaTh)" />
+                                <label class="form-check-label" for="th-@t.MaTh">@t.TenTh</label>
+                            </div>
+                        }
+                    </fieldset>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="maLM">Loại máy</label>
+                        <select class="form-select" id="maLM" name="maLM">
+                            <option value="">Tất cả</option>
+                            @foreach (var l in Model.LoaiMays) { <option value="@l.MaLm" selected="@(f.MaLM == l.MaLm)">@l.TenLm</option> }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="phongCach">Phong cách</label>
+                        <select class="form-select" id="phongCach" name="phongCach">
+                            <option value="">Tất cả</option>
+                            @foreach (var p in DongHo.DanhSachPhongCach) { <option value="@p" selected="@(f.PhongCach == p)">@p</option> }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="gioiTinh">Giới tính</label>
+                        <select class="form-select" id="gioiTinh" name="gioiTinh">
+                            <option value="">Tất cả</option>
+                            @foreach (var g in DongHo.DanhSachGioiTinh) { <option value="@g" selected="@(f.GioiTinh == g)">@g</option> }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="chatLieuDay">Chất liệu dây</label>
+                        <select class="form-select" id="chatLieuDay" name="chatLieuDay">
+                            <option value="">Tất cả</option>
+                            @foreach (var c in Model.ChatLieuDays) { <option value="@c" selected="@(f.ChatLieuDay == c)">@c</option> }
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-body-secondary" for="giaTu">Giá từ (₫)</label>
+                            <input class="form-control" id="giaTu" type="number" name="giaTu" min="0" step="100000" value="@f.GiaTu" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-body-secondary" for="giaDen">Đến (₫)</label>
+                            <input class="form-control" id="giaDen" type="number" name="giaDen" min="0" step="100000" value="@f.GiaDen" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="tuKhoa">Từ khóa</label>
+                        <input class="form-control" id="tuKhoa" type="search" name="tuKhoa" value="@f.TuKhoa" placeholder="Tên đồng hồ" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-body-secondary" for="sapXep">Sắp xếp</label>
+                        <select class="form-select" id="sapXep" name="sapXep">
+                            <option value="moinhat" selected="@(f.SapXep == "moinhat")">Mới nhất</option>
+                            <option value="giatang" selected="@(f.SapXep == "giatang")">Giá tăng dần</option>
+                            <option value="giagiam" selected="@(f.SapXep == "giagiam")">Giá giảm dần</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="submit" class="btn btn-primary px-4">Lọc</button>
+                        <a class="link-secondary" asp-action="Index">Xóa lọc</a>
+                    </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <section class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline mb-4">
+                <h1 class="h2 text-primary mb-0">Cửa hàng</h1>
+                @if (Model.Total > 0)
+                {
+                    var tu = (f.Trang - 1) * f.SoDong + 1;
+                    var den = Math.Min(f.Trang * f.SoDong, Model.Total);
+                    <span class="text-body-secondary">Hiển thị @tu–@den trên @Model.Total đồng hồ</span>
+                }
+            </div>
+            @{
+                var chips = new List<string>();
+                foreach (var t in Model.ThuongHieus.Where(t => f.MaTH.Contains(t.MaTh))) chips.Add(t.TenTh);
+                var lm = Model.LoaiMays.FirstOrDefault(l => l.MaLm == f.MaLM); if (lm != null) chips.Add(lm.TenLm);
+                if (!string.IsNullOrEmpty(f.ChatLieuDay)) chips.Add(f.ChatLieuDay);
+                if (!string.IsNullOrEmpty(f.PhongCach)) chips.Add(f.PhongCach);
+                if (!string.IsNullOrEmpty(f.GioiTinh)) chips.Add(f.GioiTinh);
+                if (!string.IsNullOrWhiteSpace(f.TuKhoa)) chips.Add("“" + f.TuKhoa + "”");
+            }
+            @if (chips.Count > 0)
+            {
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    @foreach (var c in chips) { <span class="badge rounded-pill text-bg-primary fw-normal px-3 py-2">@c</span> }
+                    <a class="small align-self-center link-secondary" asp-action="Index">Xóa lọc</a>
+                </div>
+            }
+            @if (Model.Items.Count == 0)
+            {
+                <p class="text-body-secondary">Không có đồng hồ phù hợp. Hãy thử nới điều kiện lọc.</p>
+            }
+            <div class="row row-cols-2 row-cols-xl-3 g-3 g-md-4">
+                @foreach (var d in Model.Items) { <div class="col"><partial name="_DongHoCard" model="d" /></div> }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4" aria-label="Phân trang">
+                    @{
+                        var cur = f.Trang;
+                        var hien = Enumerable.Range(1, Model.TotalPages).Where(x => x == 1 || x == Model.TotalPages || Math.Abs(x - cur) <= 1).ToList();
+                        var truoc = 0;
+                    }
+                    <ul class="pagination pagination-pills justify-content-center flex-wrap gap-1">
+                        <li class="page-item @(cur == 1 ? "disabled" : "")"><a class="page-link" aria-label="Trang trước" href="@(Url.Action("Index", "Shop"))?@f.ToQuery(Math.Max(1, cur - 1))">‹</a></li>
+                        @foreach (var x in hien)
+                        {
+                            if (x - truoc > 1) { <li class="page-item disabled"><span class="page-link">…</span></li> }
+                            <li class="page-item @(x == cur ? "active" : "")" aria-current="@(x == cur ? "page" : null)">
+                                <a class="page-link" href="@(Url.Action("Index", "Shop"))?@f.ToQuery(x)">@x</a>
+                            </li>
+                            truoc = x;
+                        }
+                        <li class="page-item @(cur == Model.TotalPages ? "disabled" : "")"><a class="page-link" aria-label="Trang sau" href="@(Url.Action("Index", "Shop"))?@f.ToQuery(Math.Min(Model.TotalPages, cur + 1))">›</a></li>
+                    </ul>
+                </nav>
+            }
+        </section>
+    </div>
+</div>

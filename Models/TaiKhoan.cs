@@ -3,6 +3,11 @@ using System.Collections.Generic;
 
 namespace ChronoWatch.Models;
 
+public static class AppRoles
+{
+    public const string Admin = "Admin";
+    public const string KhachHang = "KhachHang";
+}
 public partial class TaiKhoan
 {
     public int MaTk { get; set; }
@@ -27,3 +32,4 @@ public partial class TaiKhoan
 
     public virtual ICollection<YeuThich> YeuThiches { get; set; } = new List<YeuThich>();
 }
+

@@ -1,0 +1,7 @@
+@model IEnumerable<ChronoWatch.Models.ThuongHieu>
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Thương hiệu</a>
+    <ul class="dropdown-menu">
+        @foreach (var b in Model) { <li><a class="dropdown-item" asp-controller="Shop" asp-action="Index" asp-route-maTH="@b.MaTh">@b.TenTh</a></li> }
+    </ul>
+</li>

@@ -1,31 +1,55 @@
-using System.Diagnostics;
+using ChronoWatch.Data;
+using ChronoWatch.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using ChronoWatch.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
-namespace ChronoWatch.Controllers;
-
-public class HomeController : Controller
+namespace ChronoWatch.Controllers
 {
-    private readonly ILogger<HomeController> _logger;
-
-    public HomeController(ILogger<HomeController> logger)
+    public class HomeController : Controller
     {
-        _logger = logger;
-    }
+        private readonly ChronoDbContext _context;
+        private readonly IMemoryCache _cache;
 
-    public IActionResult Index()
-    {
-        return View();
-    }
+        public HomeController(ChronoDbContext context, IMemoryCache cache)
+        {
+            _context = context;
+            _cache = cache;
+        }
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+        public async Task<IActionResult> Index()
+        {
+            var baseQuery = _context.DongHos
+                .AsNoTracking()
+                .Include(d => d.MaThNavigation)
+                .Include(d => d.MaLmNavigation)
+                .Include(d => d.DanhGia)
+                .Where(d => d.TrangThai == 1);
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var vm = new HomeViewModel
+            {
+                Moi = await baseQuery.OrderByDescending(d => d.NgayTao).Take(8).ToListAsync(),
+                KhuyenMai = await baseQuery.Where(d => d.GiaKhuyenMai != null).OrderByDescending(d => d.NgayTao).Take(4).ToListAsync(),
+                BanChay = await baseQuery.OrderBy(d => d.SoLuongTon).Take(4).ToListAsync(),
+                
+                ThuongHieus = await _cache.GetOrCreateAsync("HomeBrands", async e => { 
+                    e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15); 
+                    return await _context.ThuongHieus.Where(t => t.TrangThai == 1).ToListAsync(); 
+                }) ?? new(),
+                
+                LoaiMays = await _cache.GetOrCreateAsync("HomeLoaiMays", async e => { 
+                    e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15); 
+                    return await _context.LoaiMays.Where(l => l.TrangThai == 1).ToListAsync(); 
+                }) ?? new()
+            };
+            
+            return View(vm);
+        }
+
+        public IActionResult Error(int? statusCode = null)
+        {
+            ViewBag.StatusCode = statusCode ?? 500;
+            return View();
+        }
     }
 }
