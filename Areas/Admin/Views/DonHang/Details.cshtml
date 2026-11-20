@@ -1,0 +1,54 @@
+@model ChronoWatch.Models.DonHang
+@{
+    ViewData["Title"] = "Đơn hàng #" + Model.MaDon;
+    var tiep = new[] { 1, 2, 3 }.Where(t => TrangThaiDon.ChoPhep(Model.TrangThai, t)).ToList();
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card rounded-4 shadow-sm"><div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.ChiTietDonHangs)
+                {
+                    <tr><td>@c.MaDhNavigation.TenDh</td><td class="text-end">@DongHo.Money(c.DonGia)</td><td class="text-end">@c.SoLuong</td><td class="text-end">@DongHo.Money(c.DonGia * c.SoLuong)</td></tr>
+                }
+                </tbody>
+                <tfoot>
+                    @if (Model.TienGiam > 0) { <tr><td colspan="3" class="text-end">Giảm giá (@Model.MaGiamGia)</td><td class="text-end text-success">−@DongHo.Money(Model.TienGiam ?? 0)</td></tr> }
+                    <tr><th colspan="3" class="text-end">Khách phải trả</th><th class="text-end text-primary">@DongHo.Money(Model.TongTien)</th></tr>
+                </tfoot>
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-4 d-grid gap-3 align-content-start">
+        <div class="card rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h6">Trạng thái: <span class="badge @TrangThaiDon.Badge(Model.TrangThai)">@TrangThaiDon.Nhan(Model.TrangThai)</span></h2>
+            @if (tiep.Count == 0) { <p class="small text-body-secondary mb-0">Đơn đã ở trạng thái cuối, không thể thay đổi.</p> }
+            else
+            {
+                <form asp-action="CapNhat" asp-route-id="@Model.MaDon" method="post" class="d-flex flex-wrap gap-2">
+                    @foreach (var t in tiep)
+                    {
+                        <button class="btn btn-sm @(t == 3 ? "btn-outline-danger" : "btn-primary")" type="submit" name="trangThai" value="@t"
+                                onclick="@(t == 3 ? "return confirm('Hủy đơn này? Hàng sẽ được trả về kho.')" : null)">@(t == 3 ? "Hủy đơn" : "Chuyển sang " + TrangThaiDon.Nhan(t))</button>
+                    }
+                </form>
+            }
+        </div></div>
+        <div class="card rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h6">Khách hàng</h2>
+            <p class="mb-1"><b>@Model.HoTenNhan</b> · @Model.SoDienThoai</p>
+            <p class="mb-1">@Model.DiaChi</p>
+            @if (!string.IsNullOrWhiteSpace(Model.GhiChu)) { <p class="small text-body-secondary mb-1">Ghi chú: @Model.GhiChu</p> }
+            <p class="small mb-0">Tài khoản: @(Model.MaTkNavigation?.TenDangNhap ?? "—") · @(Model.PhuongThucTt == "CK" ? "Chuyển khoản" : "COD") · @(Model.TrangThaiThanhToan == 1 ? "Đã thanh toán" : "Chưa thanh toán")</p>
+        </div></div>
+        <div class="card rounded-4 shadow-sm"><div class="card-body">
+            <h2 class="h6">Lịch sử</h2>
+            <ul class="list-unstyled small mb-0">
+            @foreach (var h in Model.LichSuDons.OrderBy(x => x.ThoiGian)) { <li class="mb-1">@h.ThoiGian.ToString("dd/MM/yyyy HH:mm") — <b>@TrangThaiDon.Nhan(h.TrangThai)</b></li> }
+            </ul>
+        </div></div>
+        <a class="btn btn-outline-secondary" asp-action="Index">← Danh sách đơn</a>
+    </div>
+</div>

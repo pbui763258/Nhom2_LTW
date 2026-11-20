@@ -5,20 +5,27 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using ChronoWatch.Data;
 using ChronoWatch.Models;
-using ChronoWatch.Areas.Admin.Controllers;
 
-namespace ChronoWatch.Areas_Admin_Controllers
+namespace ChronoWatch.Areas.Admin.Controllers
 {
     public class ThuongHieuController : AdminBaseController
     {
         private readonly ChronoDbContext _context;
+        private readonly IMemoryCache _cache;
+        private readonly ILogger<ThuongHieuController> _log;
 
-        public ThuongHieuController(ChronoDbContext context)
+        public ThuongHieuController(ChronoDbContext context, IMemoryCache cache, ILogger<ThuongHieuController> log)
         {
             _context = context;
+            _cache = cache;
+            _log = log;
         }
+
+        // Menu/trang chủ cache 15 phút nên phải xóa cache khi admin thay đổi dữ liệu
+        private void XoaCache() { _cache.Remove("ActiveBrands"); _cache.Remove("HomeBrands"); }
 
         // GET: ThuongHieu
         public async Task<IActionResult> Index()
@@ -61,6 +68,8 @@ namespace ChronoWatch.Areas_Admin_Controllers
             {
                 _context.Add(thuongHieu);
                 await _context.SaveChangesAsync();
+                XoaCache();
+                _log.LogInformation("Admin {User} thay đổi ThuongHieu", User.Identity?.Name);
                 return RedirectToAction(nameof(Index));
             }
             return View(thuongHieu);
@@ -100,6 +109,7 @@ namespace ChronoWatch.Areas_Admin_Controllers
                 {
                     _context.Update(thuongHieu);
                     await _context.SaveChangesAsync();
+                    XoaCache();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -146,7 +156,17 @@ namespace ChronoWatch.Areas_Admin_Controllers
                 _context.ThuongHieus.Remove(thuongHieu);
             }
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+                XoaCache();
+                _log.LogInformation("Admin {User} xóa ThuongHieu #{Id}", User.Identity?.Name, id);
+            }
+            catch (DbUpdateException ex)
+            {
+                _log.LogWarning(ex, "Không xóa được ThuongHieu #{Id}", id);
+                TempData["Err"] = "Không xóa được vì vẫn còn đồng hồ thuộc mục này. Hãy chuyển trạng thái sang ngừng sử dụng.";
+            }
             return RedirectToAction(nameof(Index));
         }
 

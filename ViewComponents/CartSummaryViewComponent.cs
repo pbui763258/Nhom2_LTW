@@ -1,14 +1,9 @@
-using System.Text.Json;
+using ChronoWatch.Services;
 using Microsoft.AspNetCore.Mvc;
 namespace ChronoWatch.ViewComponents
 {
     public class CartSummaryViewComponent : ViewComponent
     {
-        public IViewComponentResult Invoke()
-        {
-            var json = HttpContext.Session.GetString("gio") ?? "{}";
-            var cart = JsonSerializer.Deserialize<Dictionary<int, int>>(json) ?? new();
-            return View(cart.Values.Sum());
-        }
+        public IViewComponentResult Invoke() => View(GioHang.Count(HttpContext.Session));
     }
 }

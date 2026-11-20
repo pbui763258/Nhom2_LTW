@@ -1,4 +1,5 @@
 using ChronoWatch.Data;
+using ChronoWatch.Filters;
 using ChronoWatch.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace ChronoWatch.Controllers
 {
+    [NapYeuThich]
     public class HomeController : Controller
     {
         private readonly ChronoDbContext _context;
@@ -32,6 +34,8 @@ namespace ChronoWatch.Controllers
                 KhuyenMai = await baseQuery.Where(d => d.GiaKhuyenMai != null).OrderByDescending(d => d.NgayTao).Take(4).ToListAsync(),
                 BanChay = await baseQuery.OrderBy(d => d.SoLuongTon).Take(4).ToListAsync(),
                 
+                DaXem = await ChronoWatch.Services.DaXem.LayAsync(HttpContext.Session, _context),
+
                 ThuongHieus = await _cache.GetOrCreateAsync("HomeBrands", async e => { 
                     e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15); 
                     return await _context.ThuongHieus.Where(t => t.TrangThai == 1).ToListAsync(); 
@@ -48,8 +52,7 @@ namespace ChronoWatch.Controllers
 
         public IActionResult Error(int? statusCode = null)
         {
-            ViewBag.StatusCode = statusCode ?? 500;
-            return View();
+            return View(statusCode ?? 500);
         }
     }
 }

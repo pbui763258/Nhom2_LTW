@@ -1,0 +1,38 @@
+@model IEnumerable<ChronoWatch.Models.DongHo>
+@{ ViewData["Title"] = "Đồng hồ"; var q = ViewBag.Q as string; }
+<div class="d-flex flex-wrap justify-content-between gap-2">
+    <form method="get" class="d-flex gap-2" role="search">
+        <input class="form-control" type="search" name="q" value="@q" placeholder="Tìm theo tên…" aria-label="Tìm đồng hồ" />
+        <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    </form>
+    <a class="btn btn-primary" asp-action="Create">+ Thêm đồng hồ</a>
+</div>
+<div class="card rounded-4 shadow-sm"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Ảnh</th><th>Tên</th><th>Thương hiệu</th><th>Loại máy</th><th class="text-end">Giá</th><th class="text-end">Tồn</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var d in Model)
+        {
+            <tr>
+                <td><img src="@Url.Product(d.AnhBia)" alt="" width="48" height="48" class="rounded object-fit-cover bg-body-secondary" /></td>
+                <td class="fw-semibold">@d.TenDh</td>
+                <td>@d.TenTH</td>
+                <td>@d.TenLM</td>
+                <td class="text-end text-nowrap">@d.GiaHienTaiText @if (d.GiaKhuyenMai.HasValue) { <div class="small text-body-secondary text-decoration-line-through">@d.GiaBanText</div> }</td>
+                <td class="text-end">@d.SoLuongTon</td>
+                <td>@if (d.TrangThai == 1) { <span class="badge text-bg-success">Đang bán</span> } else { <span class="badge text-bg-secondary">Ngừng bán</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@d.MaDh">Sửa</a>
+                    <form class="d-inline" asp-action="Delete" asp-route-id="@d.MaDh" method="post" onsubmit="return confirm('Xóa đồng hồ này?')">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8" class="text-center text-body-secondary py-5">@(string.IsNullOrWhiteSpace(q) ? "Chưa có đồng hồ nào." : "Không tìm thấy đồng hồ phù hợp.")</td></tr>
+        }
+        </tbody>
+    </table>
+</div></div>

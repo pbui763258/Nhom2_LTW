@@ -179,3 +179,43 @@ document.querySelectorAll('.toast').forEach(function (t) { bootstrap.Toast.getOr
     open();
     addEventListener('hashchange', open);
 })();
+
+// Thêm vào giỏ hàng bằng AJAX: không reload trang, giữ nguyên vị trí cuộn, cập nhật số giỏ + hiện Toast
+document.addEventListener('submit', function (e) {
+    var form = e.target.closest('form[action*="/Cart/Add"]');
+    if (!form) return;
+    e.preventDefault();
+
+    fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (res) {
+        var badge = document.getElementById('cart-badge');
+        if (badge) {
+            badge.textContent = res.count;
+            badge.classList.toggle('d-none', res.count <= 0);
+        }
+        var text = res.err || res.msg;
+        if (!text) return;
+
+        var container = document.querySelector('.toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            container.style.zIndex = '1090';
+            document.body.appendChild(container);
+        }
+        var toastEl = document.createElement('div');
+        toastEl.className = 'toast align-items-center border-0 ' + (res.err ? 'text-bg-danger' : 'text-bg-success');
+        toastEl.setAttribute('role', 'status');
+        toastEl.innerHTML = '<div class="d-flex"><div class="toast-body"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button></div>';
+        toastEl.querySelector('.toast-body').textContent = text;
+        container.appendChild(toastEl);
+        bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 }).show();
+        toastEl.addEventListener('hidden.bs.toast', function () { toastEl.remove(); });
+    })
+    .catch(function () { form.submit(); }); // Fallback nếu lỗi mạng
+});

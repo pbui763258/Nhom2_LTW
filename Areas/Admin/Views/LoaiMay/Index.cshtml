@@ -1,10 +1,9 @@
-@model IEnumerable<ChronoWatch.Models.ThuongHieu>
+@model IEnumerable<ChronoWatch.Models.LoaiMay>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Loại máy";
 }
 
-<h1>Index</h1>
 
 <p>
     <a asp-action="Create">Create New</a>
@@ -13,7 +12,7 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.TenTh)
+                @Html.DisplayNameFor(model => model.TenLm)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.MoTa)
@@ -28,7 +27,7 @@
 @foreach (var item in Model) {
         <tr>
             <td>
-                @Html.DisplayFor(modelItem => item.TenTh)
+                @Html.DisplayFor(modelItem => item.TenLm)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.MoTa)
@@ -37,9 +36,9 @@
                 @Html.DisplayFor(modelItem => item.TrangThai)
             </td>
             <td>
-                <a asp-action="Edit" asp-route-id="@item.MaTh">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaTh">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaTh">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.MaLm">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.MaLm">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.MaLm">Delete</a>
             </td>
         </tr>
 }

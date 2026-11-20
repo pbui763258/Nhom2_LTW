@@ -1,0 +1,41 @@
+@model IEnumerable<ChronoWatch.Models.DonHang>
+@{
+    ViewData["Title"] = "Đơn hàng";
+    int? tt = ViewBag.Tt; var q = ViewBag.Q as string;
+    var dem = (Dictionary<int, int>)ViewBag.Dem;
+}
+<div class="d-flex flex-wrap justify-content-between gap-2">
+    <ul class="nav nav-pills gap-1">
+        <li class="nav-item"><a class="nav-link @(tt == null ? "active" : "")" asp-action="Index" asp-route-q="@q">Tất cả (@dem.Values.Sum())</a></li>
+        @foreach (var t in new[] { 0, 1, 2, 3 })
+        {
+            <li class="nav-item"><a class="nav-link @(tt == t ? "active" : "")" asp-action="Index" asp-route-tt="@t" asp-route-q="@q">@TrangThaiDon.Nhan(t) (@dem.GetValueOrDefault(t))</a></li>
+        }
+    </ul>
+    <form method="get" class="d-flex gap-2" role="search">
+        @if (tt.HasValue) { <input type="hidden" name="tt" value="@tt" /> }
+        <input class="form-control" type="search" name="q" value="@q" placeholder="Mã đơn, tên, SĐT…" aria-label="Tìm đơn hàng" />
+        <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    </form>
+</div>
+<div class="card rounded-4 shadow-sm"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Mã</th><th>Ngày đặt</th><th>Người nhận</th><th>SĐT</th><th class="text-end">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>#@o.MaDon</td>
+                <td>@o.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@o.HoTenNhan</td>
+                <td>@o.SoDienThoai</td>
+                <td class="text-end">@DongHo.Money(o.TongTien)</td>
+                <td>@(o.TrangThaiThanhToan == 1 ? "Đã thanh toán" : "Chưa")</td>
+                <td><span class="badge @TrangThaiDon.Badge(o.TrangThai)">@TrangThaiDon.Nhan(o.TrangThai)</span></td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.MaDon">Chi tiết</a></td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-body-secondary py-5">Không có đơn hàng phù hợp.</td></tr> }
+        </tbody>
+    </table>
+</div></div>
