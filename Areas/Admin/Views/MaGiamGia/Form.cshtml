@@ -1,0 +1,17 @@
+@model ChronoWatch.Models.MaGiamGium
+@{ ViewData["Title"] = Model.MaGg == 0 ? "Thêm mã giảm giá" : "Sửa mã giảm giá"; }
+<form class="card rounded-4 shadow-sm p-4 col-lg-6" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="MaGg" />
+    <div class="mb-3"><label class="form-label" asp-for="Ma">Mã</label><input class="form-control" asp-for="Ma" maxlength="30" /><span class="text-danger" asp-validation-for="Ma"></span></div>
+    <div class="mb-3"><label class="form-label" asp-for="LoaiGiam">Loại giảm</label>
+        <select class="form-select" asp-for="LoaiGiam"><option value="PT">Phần trăm (%)</option><option value="VND">Số tiền (₫)</option></select></div>
+    <div class="mb-3"><label class="form-label" asp-for="GiaTri">Giá trị</label><input class="form-control" asp-for="GiaTri" /><span class="text-danger" asp-validation-for="GiaTri"></span></div>
+    <div class="mb-3"><label class="form-label" asp-for="DonToiThieu">Đơn tối thiểu (₫)</label><input class="form-control" asp-for="DonToiThieu" /><span class="text-danger" asp-validation-for="DonToiThieu"></span></div>
+    <div class="mb-3"><label class="form-label" asp-for="SoLuong">Số lượt dùng</label><input class="form-control" asp-for="SoLuong" /><span class="text-danger" asp-validation-for="SoLuong"></span></div>
+    <div class="mb-3"><label class="form-label" asp-for="HetHan">Hết hạn (để trống = không giới hạn)</label><input class="form-control" type="date" asp-for="HetHan" asp-format="{0:yyyy-MM-dd}" /></div>
+    <div class="mb-3"><label class="form-label" asp-for="TrangThai">Trạng thái</label>
+        <select class="form-select" asp-for="TrangThai"><option value="1">Đang bật</option><option value="0">Tắt</option></select></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary">Lưu</button><a class="btn btn-outline-secondary" asp-action="Index">Hủy</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

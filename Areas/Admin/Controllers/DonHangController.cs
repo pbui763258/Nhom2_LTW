@@ -1,171 +1,69 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using ChronoWatch.Data;
 using ChronoWatch.Models;
-using ChronoWatch.Areas.Admin.Controllers;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-namespace ChronoWatch.Areas_Admin_Controllers
+namespace ChronoWatch.Areas.Admin.Controllers
 {
+    /// <summary>Admin xem và cập nhật trạng thái đơn. Đơn do khách tạo nên không có Create/Edit/Delete thủ công.</summary>
     public class DonHangController : AdminBaseController
     {
-        private readonly ChronoDbContext _context;
+        private readonly ChronoDbContext _db;
+        private readonly ILogger<DonHangController> _log;
+        public DonHangController(ChronoDbContext db, ILogger<DonHangController> log) { _db = db; _log = log; }
 
-        public DonHangController(ChronoDbContext context)
+        public async Task<IActionResult> Index(int? tt, string? q)
         {
-            _context = context;
+            var ds = _db.DonHangs.AsNoTracking().AsQueryable();
+            if (tt.HasValue) ds = ds.Where(o => o.TrangThai == tt.Value);
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                q = q.Trim();
+                var ma = int.TryParse(q, out var m) ? m : -1;
+                ds = ds.Where(o => o.MaDon == ma || (o.HoTenNhan ?? "").Contains(q) || (o.SoDienThoai ?? "").Contains(q));
+            }
+            ViewBag.Tt = tt; ViewBag.Q = q;
+            ViewBag.Dem = await _db.DonHangs.AsNoTracking().GroupBy(o => o.TrangThai).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N);
+            return View(await ds.OrderByDescending(o => o.NgayDat).ToListAsync());
         }
 
-        // GET: DonHang
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Details(int id)
         {
-            var chronoDbContext = _context.DonHangs.Include(d => d.MaNvxuLyNavigation).Include(d => d.MaTkNavigation);
-            return View(await chronoDbContext.ToListAsync());
+            var o = await _db.DonHangs.AsNoTracking()
+                .Include(x => x.ChiTietDonHangs).ThenInclude(c => c.MaDhNavigation)
+                .Include(x => x.LichSuDons).Include(x => x.MaTkNavigation)
+                .FirstOrDefaultAsync(x => x.MaDon == id);
+            return o == null ? NotFound() : View(o);
         }
 
-        // GET: DonHang/Details/5
-        public async Task<IActionResult> Details(int? id)
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> CapNhat(int id, int trangThai)
         {
-            if (id == null)
+            var o = await _db.DonHangs.Include(x => x.ChiTietDonHangs).FirstOrDefaultAsync(x => x.MaDon == id);
+            if (o == null) return NotFound();
+            if (!TrangThaiDon.ChoPhep(o.TrangThai, trangThai))
             {
-                return NotFound();
+                TempData["Err"] = $"Không thể chuyển đơn từ “{TrangThaiDon.Nhan(o.TrangThai)}” sang “{TrangThaiDon.Nhan(trangThai)}”.";
+                return RedirectToAction(nameof(Details), new { id });
             }
 
-            var donHang = await _context.DonHangs
-                .Include(d => d.MaNvxuLyNavigation)
-                .Include(d => d.MaTkNavigation)
-                .FirstOrDefaultAsync(m => m.MaDon == id);
-            if (donHang == null)
-            {
-                return NotFound();
-            }
-
-            return View(donHang);
-        }
-
-        // GET: DonHang/Create
-        public IActionResult Create()
-        {
-            ViewData["MaNvxuLy"] = new SelectList(_context.NhanViens, "MaNv", "MaNv");
-            ViewData["MaTk"] = new SelectList(_context.TaiKhoans, "MaTk", "MaTk");
-            return View();
-        }
-
-        // POST: DonHang/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("MaDon,MaTk,NgayDat,HoTenNhan,SoDienThoai,DiaChi,GhiChu,PhuongThucTt,TongTien,MaGiamGia,TienGiam,TrangThaiThanhToan,TrangThai,MaNvxuLy")] DonHang donHang)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(donHang);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["MaNvxuLy"] = new SelectList(_context.NhanViens, "MaNv", "MaNv", donHang.MaNvxuLy);
-            ViewData["MaTk"] = new SelectList(_context.TaiKhoans, "MaTk", "MaTk", donHang.MaTk);
-            return View(donHang);
-        }
-
-        // GET: DonHang/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var donHang = await _context.DonHangs.FindAsync(id);
-            if (donHang == null)
-            {
-                return NotFound();
-            }
-            ViewData["MaNvxuLy"] = new SelectList(_context.NhanViens, "MaNv", "MaNv", donHang.MaNvxuLy);
-            ViewData["MaTk"] = new SelectList(_context.TaiKhoans, "MaTk", "MaTk", donHang.MaTk);
-            return View(donHang);
-        }
-
-        // POST: DonHang/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("MaDon,MaTk,NgayDat,HoTenNhan,SoDienThoai,DiaChi,GhiChu,PhuongThucTt,TongTien,MaGiamGia,TienGiam,TrangThaiThanhToan,TrangThai,MaNvxuLy")] DonHang donHang)
-        {
-            if (id != donHang.MaDon)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
+            await using var tx = await _db.Database.BeginTransactionAsync();
+            if (trangThai == 3)   // hủy đơn: trả hàng về kho
+                foreach (var c in o.ChiTietDonHangs)
                 {
-                    _context.Update(donHang);
-                    await _context.SaveChangesAsync();
+                    var ma = c.MaDh; var sl = c.SoLuong;
+                    await _db.DongHos.Where(d => d.MaDh == ma).ExecuteUpdateAsync(s => s.SetProperty(d => d.SoLuongTon, d => d.SoLuongTon + sl));
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!DonHangExists(donHang.MaDon))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["MaNvxuLy"] = new SelectList(_context.NhanViens, "MaNv", "MaNv", donHang.MaNvxuLy);
-            ViewData["MaTk"] = new SelectList(_context.TaiKhoans, "MaTk", "MaTk", donHang.MaTk);
-            return View(donHang);
-        }
+            var cu = o.TrangThai;
+            o.TrangThai = trangThai;
+            if (trangThai == 2) o.TrangThaiThanhToan = 1;   // giao xong thì coi như đã thu tiền
+            _db.LichSuDons.Add(new LichSuDon { MaDon = id, TrangThai = trangThai, ThoiGian = DateTime.Now });
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
 
-        // GET: DonHang/Delete/5
-        public async Task<IActionResult> Delete(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var donHang = await _context.DonHangs
-                .Include(d => d.MaNvxuLyNavigation)
-                .Include(d => d.MaTkNavigation)
-                .FirstOrDefaultAsync(m => m.MaDon == id);
-            if (donHang == null)
-            {
-                return NotFound();
-            }
-
-            return View(donHang);
-        }
-
-        // POST: DonHang/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var donHang = await _context.DonHangs.FindAsync(id);
-            if (donHang != null)
-            {
-                _context.DonHangs.Remove(donHang);
-            }
-
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
-        private bool DonHangExists(int id)
-        {
-            return _context.DonHangs.Any(e => e.MaDon == id);
+            _log.LogInformation("Admin {User} chuyển đơn #{Id} từ {Cu} sang {Moi}", User.Identity?.Name, id, cu, trangThai);
+            TempData["Msg"] = $"Đơn #{id} đã chuyển sang “{TrangThaiDon.Nhan(trangThai)}”.";
+            return RedirectToAction(nameof(Details), new { id });
         }
     }
 }

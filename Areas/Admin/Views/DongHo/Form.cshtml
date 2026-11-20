@@ -1,0 +1,49 @@
+@model ChronoWatch.ViewModels.DongHoFormViewModel
+@{ ViewData["Title"] = Model.MaDh == 0 ? "Thêm đồng hồ" : "Sửa đồng hồ"; }
+<form asp-action="@(Model.MaDh == 0 ? "Create" : "Edit")" method="post" enctype="multipart/form-data" class="card rounded-4 shadow-sm p-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <input type="hidden" asp-for="MaDh" /><input type="hidden" asp-for="AnhBia" />
+    <div class="row g-3">
+        <div class="col-md-8"><label asp-for="TenDh" class="form-label"></label><input asp-for="TenDh" class="form-control" /><span asp-validation-for="TenDh" class="text-danger small"></span></div>
+        <div class="col-md-4 d-flex align-items-end"><div class="form-check form-switch"><input asp-for="DangBan" class="form-check-input" role="switch" /><label asp-for="DangBan" class="form-check-label"></label></div></div>
+
+        <div class="col-md-4"><label asp-for="MaTh" class="form-label"></label>
+            <select asp-for="MaTh" asp-items="(SelectList)ViewBag.ThuongHieus" class="form-select"><option value="0">— Chọn —</option></select><span asp-validation-for="MaTh" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="MaLm" class="form-label"></label>
+            <select asp-for="MaLm" asp-items="(SelectList)ViewBag.LoaiMays" class="form-select"><option value="0">— Chọn —</option></select><span asp-validation-for="MaLm" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="PhongCach" class="form-label"></label>
+            <select asp-for="PhongCach" class="form-select"><option value="">— Không chọn —</option>@foreach (var p in ChronoWatch.Models.DongHo.DanhSachPhongCach) { <option value="@p" selected="@(Model.PhongCach == p)">@p</option> }</select></div>
+
+        <div class="col-md-4"><label asp-for="GiaBan" class="form-label"></label><input asp-for="GiaBan" class="form-control" /><span asp-validation-for="GiaBan" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="GiaKhuyenMai" class="form-label"></label><input asp-for="GiaKhuyenMai" class="form-control" /><span asp-validation-for="GiaKhuyenMai" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="SoLuongTon" class="form-label"></label><input asp-for="SoLuongTon" class="form-control" /><span asp-validation-for="SoLuongTon" class="text-danger small"></span></div>
+
+        <div class="col-12">
+            <span class="form-label d-block">Giới tính</span>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="GioiTinh" id="gt-none" value="" checked="@string.IsNullOrEmpty(Model.GioiTinh)" /><label class="form-check-label" for="gt-none">Không chọn</label></div>
+            @foreach (var g in ChronoWatch.Models.DongHo.DanhSachGioiTinh)
+            {
+                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="GioiTinh" id="gt-@g" value="@g" checked="@(Model.GioiTinh == g)" /><label class="form-check-label" for="gt-@g">@g</label></div>
+            }
+            <span asp-validation-for="GioiTinh" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4"><label asp-for="ChatLieuDay" class="form-label"></label><input asp-for="ChatLieuDay" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Kinh" class="form-label"></label><input asp-for="Kinh" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="DuongKinh" class="form-label"></label><input asp-for="DuongKinh" class="form-control" /><span asp-validation-for="DuongKinh" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="ChongNuoc" class="form-label"></label><input asp-for="ChongNuoc" class="form-control" /><span asp-validation-for="ChongNuoc" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="BaoHanh" class="form-label"></label><input asp-for="BaoHanh" class="form-control" /><span asp-validation-for="BaoHanh" class="text-danger small"></span></div>
+
+        <div class="col-12"><label asp-for="MoTa" class="form-label"></label><textarea asp-for="MoTa" class="form-control" rows="4"></textarea></div>
+
+        <div class="col-12">
+            <label asp-for="AnhBiaFile" class="form-label"></label>
+            @if (!string.IsNullOrEmpty(Model.AnhBia)) { <div class="mb-2"><img src="@Url.Product(Model.AnhBia)" alt="Ảnh bìa hiện tại" width="96" height="96" class="rounded object-fit-cover bg-body-secondary" /></div> }
+            <input asp-for="AnhBiaFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <div class="form-text">JPG, PNG hoặc WEBP, tối đa 2 MB. Bỏ trống để giữ ảnh hiện tại.</div>
+            <span asp-validation-for="AnhBiaFile" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Lưu</button><a class="btn btn-outline-secondary" asp-action="Index">Hủy</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

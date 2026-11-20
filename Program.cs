@@ -13,6 +13,7 @@ builder.Services.AddDbContext<ChronoDbContext>(options =>
 builder.Services.AddScoped<ChronoWatch.Repositories.IThongKeRepository, ChronoWatch.Repositories.ThongKeRepository>();
 
 builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ChronoWatch.Services.ITuVanService, ChronoWatch.Services.TuVanService>();
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -35,6 +36,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+app.UseWhen(c => !Path.HasExtension(c.Request.Path),
+    b => b.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}"));
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

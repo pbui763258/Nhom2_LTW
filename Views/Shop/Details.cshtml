@@ -1,5 +1,4 @@
 @model DongHo
-@inject ChronoWatch.Repositories.IYeuThichRepository Yt
 @{
     ViewData["Title"] = Model.TenDh;
     var phu = (List<string>)ViewBag.HinhAnh;
@@ -7,7 +6,7 @@
     var specs = new List<(string, string)> { ("Thương hiệu", Model.TenTH), ("Loại máy", Model.TenLM) };
     if (Model.GioiTinh != null) specs.Add(("Giới tính", Model.GioiTinh));
     if (Model.PhongCach != null) specs.Add(("Phong cách", Model.PhongCach));
-    var thich = User.Identity?.IsAuthenticated == true && Yt.GetIds(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)).Contains(Model.MaDh);
+    var thich = ((HashSet<int>?)Context.Items["yt"])?.Contains(Model.MaDh) == true;
     if (Model.DuongKinh.HasValue) specs.Add(("Đường kính mặt", Model.DuongKinh.Value.ToString("0.#") + " mm"));
     if (Model.ChatLieuDay != null) specs.Add(("Chất liệu dây", Model.ChatLieuDay));
     if (Model.Kinh != null) specs.Add(("Mặt kính", Model.Kinh));

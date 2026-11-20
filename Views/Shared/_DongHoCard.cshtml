@@ -1,4 +1,3 @@
-@inject ChronoWatch.Repositories.IYeuThichRepository Yt
 @model DongHo
 @{
     var conHang = Model.SoLuongTon > 0;
@@ -13,8 +12,7 @@
             <input type="checkbox" class="form-check-input me-1 align-middle" data-compare="@Model.MaDh" /> So sánh
         </label>
         @{
-            var daThich = (HashSet<int>)(Context.Items["yt"] ??= User.Identity?.IsAuthenticated == true
-                ? Yt.GetIds(int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)) : new HashSet<int>());
+            var daThich = (HashSet<int>?)Context.Items["yt"] ?? new HashSet<int>();
             var thich = daThich.Contains(Model.MaDh);
         }
         @if (User.Identity?.IsAuthenticated == true)

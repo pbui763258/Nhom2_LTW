@@ -1,0 +1,53 @@
+@model ChronoWatch.ViewModels.CartViewModel
+@{ ViewData["Title"] = "Giỏ hàng"; }
+<div class="container-xxl py-4">
+    <h1 class="h2 text-primary mb-4">Giỏ hàng</h1>
+    @if (!Model.Lines.Any())
+    {
+        <div class="card rounded-4 border-0 shadow-sm text-center p-5">
+            <p class="fs-5 mb-1">Giỏ hàng của bạn đang trống</p>
+            <p class="text-body-secondary">Hãy chọn một chiếc đồng hồ bạn thích nhé.</p>
+            <div><a class="btn btn-warning rounded-pill px-4" asp-controller="Shop" asp-action="Index">Vào cửa hàng</a></div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @foreach (var l in Model.Lines)
+                {
+                    <div class="card rounded-4 border-0 shadow-sm mb-3">
+                        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@l.Sp.MaDh" class="flex-shrink-0">
+                                <img src="@Url.Product(l.Sp.AnhBia)" alt="@l.Sp.TenDh" width="84" height="84" class="rounded-3 object-fit-cover bg-body-secondary" />
+                            </a>
+                            <div class="flex-grow-1">
+                                <a class="fw-semibold text-decoration-none" asp-controller="Shop" asp-action="Details" asp-route-id="@l.Sp.MaDh">@l.Sp.TenDh</a>
+                                <div class="small text-body-secondary">@l.Sp.GiaHienTaiText / sản phẩm · còn @l.Sp.SoLuongTon</div>
+                            </div>
+                            <form asp-action="Update" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="id" value="@l.Sp.MaDh" />
+                                <input type="number" name="sl" value="@l.Sl" min="0" max="@l.Sp.SoLuongTon" class="form-control form-control-sm" style="width:5rem" aria-label="Số lượng" />
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Cập nhật</button>
+                            </form>
+                            <strong class="text-nowrap" style="min-width:7rem;text-align:right">@DongHo.Money(l.ThanhTien)</strong>
+                            <form asp-action="Remove" method="post">
+                                <input type="hidden" name="id" value="@l.Sp.MaDh" />
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Xóa @l.Sp.TenDh khỏi giỏ">Xóa</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="col-lg-4">
+                <div class="card rounded-4 border-0 shadow-sm"><div class="card-body">
+                    <h2 class="h5 mb-3">Tạm tính</h2>
+                    <div class="d-flex justify-content-between fs-5 mb-3"><span>Tổng cộng</span><strong class="text-primary">@DongHo.Money(Model.Tong)</strong></div>
+                    <p class="small text-body-secondary">Mã giảm giá (nếu có) nhập ở bước đặt hàng.</p>
+                    <a class="btn btn-warning w-100 rounded-pill" asp-action="Checkout">Tiến hành đặt hàng</a>
+                    <a class="btn btn-link w-100 mt-1" asp-controller="Shop" asp-action="Index">Tiếp tục mua sắm</a>
+                </div></div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,62 @@
+@model ChronoWatch.ViewModels.TuVanViewModel
+@using ChronoWatch.Services
+@{
+    ViewData["Title"] = "Tư vấn chọn đồng hồ";
+    var ngan = TuVanService.NganSach.FirstOrDefault(x => x.Key == Model.NganSach);
+}
+<div class="container-xxl py-4">
+    <h1 class="h2 text-primary mb-1">Tư vấn chọn đồng hồ</h1>
+    <p class="text-body-secondary mb-4">Chọn ngân sách và phong cách, Chrono gợi ý các mẫu còn hàng hợp nhất.</p>
+
+    <form method="get" class="card rounded-4 border-0 shadow-sm mb-4"><div class="card-body d-grid gap-4">
+        <fieldset>
+            <legend class="fs-6 fw-semibold">1. Ngân sách của bạn <span class="text-danger">*</span></legend>
+            @foreach (var n in TuVanService.NganSach)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="NganSach" id="ns-@n.Key" value="@n.Key" checked="@(Model.NganSach == n.Key)" required />
+                    <label class="form-check-label" for="ns-@n.Key">@n.Nhan</label>
+                </div>
+            }
+        </fieldset>
+        <fieldset>
+            <legend class="fs-6 fw-semibold">2. Phong cách</legend>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="PhongCach" id="pc-all" value="" checked="@string.IsNullOrEmpty(Model.PhongCach)" /><label class="form-check-label" for="pc-all">Nào cũng được</label></div>
+            @foreach (var p in ChronoWatch.Models.DongHo.DanhSachPhongCach)
+            {
+                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="PhongCach" id="pc-@p" value="@p" checked="@(Model.PhongCach == p)" /><label class="form-check-label" for="pc-@p">@p</label></div>
+            }
+        </fieldset>
+        <fieldset>
+            <legend class="fs-6 fw-semibold">3. Dành cho</legend>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="GioiTinh" id="gt-all" value="" checked="@string.IsNullOrEmpty(Model.GioiTinh)" /><label class="form-check-label" for="gt-all">Tất cả</label></div>
+            @foreach (var g in ChronoWatch.Models.DongHo.DanhSachGioiTinh)
+            {
+                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="GioiTinh" id="gt-@g" value="@g" checked="@(Model.GioiTinh == g)" /><label class="form-check-label" for="gt-@g">@g</label></div>
+            }
+        </fieldset>
+        <div><button class="btn btn-warning rounded-pill px-4" type="submit">Gợi ý cho tôi</button></div>
+    </div></form>
+
+    @if (Model.KetQua != null)
+    {
+        if (Model.KetQua.Count == 0)
+        {
+            <div class="card rounded-4 border-0 shadow-sm text-center p-5">
+                <p class="fs-5 mb-1">Chưa có mẫu nào khớp lựa chọn của bạn</p>
+                <p class="text-body-secondary">Thử nới ngân sách hoặc chọn “Tất cả” ở mục Dành cho.</p>
+                <div><a class="btn btn-outline-primary rounded-pill px-4" asp-controller="Shop" asp-action="Index">Xem toàn bộ cửa hàng</a></div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                <h2 class="h4 text-primary mb-0">Gợi ý cho bạn (@ngan.Nhan)</h2>
+                <a class="fw-semibold" asp-controller="Shop" asp-action="Index" asp-route-giaTu="@ngan.Tu" asp-route-giaDen="@ngan.Den" asp-route-phongCach="@Model.PhongCach" asp-route-gioiTinh="@Model.GioiTinh">Xem thêm trong cửa hàng</a>
+            </div>
+            <div class="row row-cols-2 row-cols-lg-3 g-3 g-md-4">
+                @foreach (var d in Model.KetQua) { <div class="col"><partial name="_DongHoCard" model="d" /></div> }
+            </div>
+        }
+    }
+</div>

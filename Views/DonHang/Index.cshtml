@@ -1,107 +1,32 @@
 @model IEnumerable<ChronoWatch.Models.DonHang>
-
-@{
-    ViewData["Title"] = "Index";
-}
-
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.NgayDat)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.HoTenNhan)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.SoDienThoai)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DiaChi)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.GhiChu)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PhuongThucTt)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TongTien)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MaGiamGia)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TienGiam)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TrangThaiThanhToan)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TrangThai)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MaNvxuLyNavigation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MaTkNavigation)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.NgayDat)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.HoTenNhan)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.SoDienThoai)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.DiaChi)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.GhiChu)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.PhuongThucTt)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TongTien)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MaGiamGia)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TienGiam)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TrangThaiThanhToan)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TrangThai)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MaNvxuLyNavigation!.MaNv)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MaTkNavigation!.MaTk)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.MaDon">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.MaDon">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.MaDon">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+@{ ViewData["Title"] = "Đơn của tôi"; }
+<div class="container-xxl py-4">
+    <h1 class="h2 text-primary mb-4">Đơn hàng của tôi</h1>
+    @if (!Model.Any())
+    {
+        <div class="card rounded-4 border-0 shadow-sm text-center p-5">
+            <p class="fs-5 mb-1">Bạn chưa có đơn hàng nào</p>
+            <div><a class="btn btn-warning rounded-pill px-4" asp-controller="Shop" asp-action="Index">Mua sắm ngay</a></div>
+        </div>
+    }
+    else
+    {
+        <div class="card rounded-4 border-0 shadow-sm"><div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td>#@o.MaDon</td>
+                        <td>@o.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@DongHo.Money(o.TongTien)</td>
+                        <td><span class="badge @TrangThaiDon.Badge(o.TrangThai)">@TrangThaiDon.Nhan(o.TrangThai)</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.MaDon">Xem</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div></div>
+    }
+</div>

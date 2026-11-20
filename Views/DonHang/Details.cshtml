@@ -1,96 +1,53 @@
 @model ChronoWatch.Models.DonHang
-
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
-
-<div>
-    <h4>DonHang</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.NgayDat)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.NgayDat)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HoTenNhan)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HoTenNhan)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.SoDienThoai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.SoDienThoai)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DiaChi)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DiaChi)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GhiChu)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GhiChu)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PhuongThucTt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PhuongThucTt)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TongTien)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TongTien)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaGiamGia)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaGiamGia)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TienGiam)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TienGiam)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThaiThanhToan)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThaiThanhToan)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TrangThai)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TrangThai)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaNvxuLyNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaNvxuLyNavigation!.MaNv)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MaTkNavigation)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MaTkNavigation!.MaTk)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.MaDon">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+@{ ViewData["Title"] = "Đơn hàng #" + Model.MaDon; }
+<div class="container-xxl py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h1 class="h2 text-primary mb-0">Đơn hàng #@Model.MaDon <span class="badge fs-6 @TrangThaiDon.Badge(Model.TrangThai)">@TrangThaiDon.Nhan(Model.TrangThai)</span></h1>
+        <a class="btn btn-outline-primary rounded-pill" asp-action="Index">← Tất cả đơn hàng</a>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card rounded-4 border-0 shadow-sm"><div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Sản phẩm</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in Model.ChiTietDonHangs)
+                    {
+                        <tr>
+                            <td><a asp-controller="Shop" asp-action="Details" asp-route-id="@c.MaDh">@c.MaDhNavigation.TenDh</a></td>
+                            <td class="text-end">@DongHo.Money(c.DonGia)</td>
+                            <td class="text-end">@c.SoLuong</td>
+                            <td class="text-end">@DongHo.Money(c.DonGia * c.SoLuong)</td>
+                        </tr>
+                    }
+                    </tbody>
+                    <tfoot>
+                        @if (Model.TienGiam > 0)
+                        {
+                            <tr><td colspan="3" class="text-end">Giảm giá (@Model.MaGiamGia)</td><td class="text-end text-success">−@DongHo.Money(Model.TienGiam ?? 0)</td></tr>
+                        }
+                        <tr><th colspan="3" class="text-end">Phải trả</th><th class="text-end text-primary">@DongHo.Money(Model.TongTien)</th></tr>
+                    </tfoot>
+                </table>
+            </div></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card rounded-4 border-0 shadow-sm mb-3"><div class="card-body">
+                <h2 class="h6">Giao đến</h2>
+                <p class="mb-1"><b>@Model.HoTenNhan</b> · @Model.SoDienThoai</p>
+                <p class="mb-1">@Model.DiaChi</p>
+                @if (!string.IsNullOrWhiteSpace(Model.GhiChu)) { <p class="small text-body-secondary mb-1">Ghi chú: @Model.GhiChu</p> }
+                <p class="small mb-0">Thanh toán: @(Model.PhuongThucTt == "CK" ? "Chuyển khoản" : "Khi nhận hàng (COD)") · @(Model.TrangThaiThanhToan == 1 ? "Đã thanh toán" : "Chưa thanh toán")</p>
+            </div></div>
+            <div class="card rounded-4 border-0 shadow-sm"><div class="card-body">
+                <h2 class="h6">Tiến trình</h2>
+                <ul class="list-unstyled small mb-0">
+                @foreach (var h in Model.LichSuDons.OrderBy(x => x.ThoiGian))
+                {
+                    <li class="mb-1">@h.ThoiGian.ToString("dd/MM/yyyy HH:mm") — <b>@TrangThaiDon.Nhan(h.TrangThai)</b></li>
+                }
+                </ul>
+            </div></div>
+        </div>
+    </div>
 </div>
