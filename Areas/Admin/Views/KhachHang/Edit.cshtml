@@ -1,0 +1,30 @@
+@model KhachHangEditViewModel
+<section class="card rounded-4 shadow-sm">
+    <form class="card-body p-4" asp-action="Edit" asp-route-id="@Model.MaTk" method="post">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Họ và tên</label><input class="form-control" value="@Model.HoTen" disabled /></div>
+            <div class="col-md-6"><label class="form-label">Tên đăng nhập</label><input class="form-control" value="@Model.TenDangNhap" disabled /></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="@Model.Email" disabled /></div>
+            <div class="col-md-6"><label class="form-label">Ngày tạo tài khoản</label><input class="form-control" value="@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")" disabled /></div>
+            <div class="col-md-6"><label class="form-label">Số đơn (không tính đơn hủy)</label><input class="form-control" value="@Model.SoDon" disabled /></div>
+            <div class="col-md-6"><label class="form-label">Tổng đã mua</label><input class="form-control" value="@DongHo.Money(Model.TongChi)" disabled /></div>
+            <div class="col-md-6">
+                <label class="form-label" for="maLoaiKh">Loại khách hàng</label>
+                <select class="form-select" id="maLoaiKh" name="maLoaiKh">
+                    @foreach (var l in Model.Loais) { <option value="@l.MaLoaiKh" selected="@(l.MaLoaiKh == Model.MaLoaiKh)">@l.TenLoai@(l.TrangThai == 1 ? "" : " (đang ẩn)")</option> }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="trangThai">Trạng thái tài khoản</label>
+                <select class="form-select" id="trangThai" name="trangThai">
+                    <option value="1" selected="@(Model.TrangThai == 1)">Hoạt động</option>
+                    <option value="0" selected="@(Model.TrangThai == 0)">Khóa (khách không đăng nhập được)</option>
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-primary" asp-action="Index">Hủy</a>
+        </div>
+    </form>
+</section>

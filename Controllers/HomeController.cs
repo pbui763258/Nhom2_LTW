@@ -34,8 +34,6 @@ namespace ChronoWatch.Controllers
                 KhuyenMai = await baseQuery.Where(d => d.GiaKhuyenMai != null).OrderByDescending(d => d.NgayTao).Take(4).ToListAsync(),
                 BanChay = await baseQuery.OrderBy(d => d.SoLuongTon).Take(4).ToListAsync(),
                 
-                DaXem = await ChronoWatch.Services.DaXem.LayAsync(HttpContext.Session, _context),
-
                 ThuongHieus = await _cache.GetOrCreateAsync("HomeBrands", async e => { 
                     e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(15); 
                     return await _context.ThuongHieus.Where(t => t.TrangThai == 1).ToListAsync(); 

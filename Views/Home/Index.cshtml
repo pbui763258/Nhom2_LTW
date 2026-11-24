@@ -130,13 +130,3 @@
         </div>
     </section>
 }
-
-@if (Model.DaXem.Count > 0)
-{
-    <section class="container-xxl py-4">
-        <h2 class="text-primary mb-4">Đã xem gần đây</h2>
-        <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
-            @foreach (var d in Model.DaXem) { <div class="col"><partial name="_DongHoCard" model="d" /></div> }
-        </div>
-    </section>
-}

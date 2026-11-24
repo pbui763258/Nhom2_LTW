@@ -102,3 +102,11 @@ wwwroot/              CSS, JS (Chart.js cho dashboard), ảnh sản phẩm
 ## 10. Lưu ý bảo mật
 
 `appsettings.json` hiện chứa mật khẩu database. Nếu repo đã công khai, hãy **đổi mật khẩu SQL ngay** và đưa chuỗi kết nối ra khỏi file được commit.
+
+## Cập nhật mới (hợp nhất từ bản 2)
+- **Thanh điều hướng**: menu "Cửa hàng" 2 cấp (thương hiệu / loại máy / giới tính / phong cách), mục **"Đã xem gần đây"** (thay cho khối cuối trang), tên người dùng bấm vào được trang Hồ sơ.
+- **Logo thương hiệu**: dùng ảnh PNG thật (`wwwroot/images/brands`), `Url.Brand()` tự tìm svg/png/webp/jpg.
+- **So sánh**: thanh so sánh nằm sát mép phải màn hình.
+- **Hoàn hàng**: khách xin hoàn trong 7 ngày kể từ khi đơn "Đã giao" (trang chi tiết đơn); admin duyệt/từ chối ở **Admin → Hoàn hàng**. **Chạy `Database/HoanHang.sql` trên somee (SQL Query) trước khi chạy web.**
+- **Bảo mật tài khoản**: trang Hồ sơ, Đổi mật khẩu, khóa 15 phút khi nhập sai nhiều lần (5 lần/tài khoản+IP, 20 lần/IP), đổi mật khẩu/khóa tài khoản thì cookie cũ bị hủy ngay (claim `Stamp`, kiểm tra trong `Program.cs`).
+- **Khách hàng (admin)**: nhóm menu Khách hàng gồm *Khách hàng* (lọc, phân trang, gán loại, khóa/mở tài khoản) và *Loại khách hàng* (Thường / Thân thiết / VIP). **Chạy `Database/KhachHang.sql` trên somee.**

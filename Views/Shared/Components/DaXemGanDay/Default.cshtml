@@ -1,0 +1,23 @@
+@model List<DongHo>
+<li class="nav-item dropdown nav-recent">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Đã xem gần đây</a>
+    <div class="dropdown-menu p-2 border-0 shadow">
+        @if (Model.Count == 0)
+        {
+            <p class="text-body-secondary small px-2 py-2 mb-0">Bạn chưa xem đồng hồ nào.</p>
+        }
+        else
+        {
+            @foreach (var d in Model)
+            {
+                <a class="dropdown-item rounded-2 d-flex align-items-center gap-3 py-2" asp-controller="Shop" asp-action="Details" asp-route-id="@d.MaDh">
+                    <img class="rounded-2 object-fit-cover bg-body-secondary flex-shrink-0" width="48" height="48" src="@Url.Product(d.AnhBia)" alt="" loading="lazy" />
+                    <span class="min-w-0">
+                        <span class="d-block text-truncate fw-semibold small">@d.TenDh</span>
+                        <span class="d-block small text-body-secondary">@d.TenTH · <span class="text-danger">@d.GiaHienTaiText</span></span>
+                    </span>
+                </a>
+            }
+        }
+    </div>
+</li>

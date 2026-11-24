@@ -1,0 +1,54 @@
+@model List<YeuCauHoan>
+@{
+    ViewData["Title"] = "Yêu cầu hoàn hàng";
+    int? loc = ViewBag.TT;
+}
+<section class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <ul class="nav nav-pills gap-1 mb-3">
+            <li class="nav-item"><a class="nav-link @(loc == null ? "active" : "")" asp-action="Index">Tất cả</a></li>
+            @foreach (var t in new[] { 0, 1, 2 })
+            {
+                <li class="nav-item"><a class="nav-link @(loc == t ? "active" : "")" asp-action="Index" asp-route-tt="@t">@YeuCauHoan.Nhan(t)</a></li>
+            }
+        </ul>
+        @if (Model.Count == 0) { <p class="text-body-secondary mb-0">Chưa có yêu cầu hoàn hàng nào.</p> }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Đơn</th><th>Khách</th><th>Lý do</th><th>Gửi lúc</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var y in Model)
+                    {
+                        <tr>
+                            <td>#@y.MaDon<div class="small text-body-secondary">@(y.Don != null ? DongHo.Money(y.Don.TongTien) : "")</div></td>
+                            <td>@(y.Don?.HoTenNhan ?? "—")<div class="small text-body-secondary">@y.Don?.SoDienThoai</div></td>
+                            <td style="min-width:260px"><b>@y.LyDo</b><div class="small text-body-secondary">@y.MoTa</div>
+                                @if (y.Don != null) { <div class="small mt-1">@string.Join(", ", y.Don.ChiTietDonHangs.Select(i => i.MaDhNavigation.TenDh + " ×" + i.SoLuong))</div> }
+                            </td>
+                            <td class="text-nowrap">@y.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><span class="badge rounded-pill text-bg-@y.MauTT">@y.NhanTT</span>
+                                @if (y.TrangThai != 0 && !string.IsNullOrWhiteSpace(y.PhanHoi)) { <div class="small text-body-secondary mt-1">@y.PhanHoi</div> }
+                            </td>
+                            <td style="min-width:240px">
+                                @if (y.TrangThai == 0)
+                                {
+                                    <form asp-action="XuLy" method="post" class="d-flex flex-column gap-2">
+                                        <input type="hidden" name="id" value="@y.MaYc" /><input type="hidden" name="loc" value="@loc" />
+                                        <input class="form-control form-control-sm" name="phanHoi" maxlength="500" placeholder="Phản hồi cho khách (bắt buộc khi từ chối)" />
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-sm btn-success" type="submit" name="chapNhan" value="true">Chấp nhận</button>
+                                            <button class="btn btn-sm btn-outline-danger" type="submit" name="chapNhan" value="false">Từ chối</button>
+                                        </div>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

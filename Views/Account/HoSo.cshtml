@@ -1,0 +1,42 @@
+@model HoSoViewModel
+@{ ViewData["Title"] = "Hồ sơ của tôi"; }
+<div class="container-xxl py-4">
+    <h1 class="h2 text-primary mb-4">Tài khoản của tôi</h1>
+    <div class="row g-4">
+        <div class="col-lg-3"><partial name="_MenuTaiKhoan" /></div>
+        <div class="col-lg-9">
+            <div class="card rounded-4 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-1">Hồ sơ của tôi</h2>
+                    <p class="text-body-secondary mb-4">Cập nhật họ tên và email để nhận thông tin đơn hàng.</p>
+
+                    <form asp-action="HoSo" method="post" style="max-width:560px">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="TenDangNhap" class="form-label"></label>
+                            <input asp-for="TenDangNhap" class="form-control" disabled aria-describedby="ghiChuTen" />
+                            <div id="ghiChuTen" class="form-text">Tên đăng nhập không thể thay đổi.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="HoTen" class="form-label"></label>
+                            <input asp-for="HoTen" class="form-control" autocomplete="name" autofocus />
+                            <span asp-validation-for="HoTen"></span>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email" placeholder="không bắt buộc" />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Lưu thay đổi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,11 @@
+@* Menu bên trái của khu "Tài khoản của tôi": dùng chung cho trang Hồ sơ và Đổi mật khẩu *@
+@{ var hienTai = ViewContext.RouteData.Values["action"]?.ToString(); }
+<nav class="list-group rounded-4 shadow-sm border-0" aria-label="Tài khoản của tôi">
+    <a class="list-group-item list-group-item-action @(hienTai == "HoSo" ? "active" : "")" asp-area="" asp-controller="Account" asp-action="HoSo" aria-current="@(hienTai == "HoSo" ? "page" : null)">Hồ sơ của tôi</a>
+    <a class="list-group-item list-group-item-action @(hienTai == "DoiMatKhau" ? "active" : "")" asp-area="" asp-controller="Account" asp-action="DoiMatKhau" aria-current="@(hienTai == "DoiMatKhau" ? "page" : null)">Đổi mật khẩu</a>
+    @if (!User.IsInRole(AppRoles.Admin))
+    {
+    <a class="list-group-item list-group-item-action" asp-area="" asp-controller="DonHang" asp-action="Index">Đơn hàng của tôi</a>
+    <a class="list-group-item list-group-item-action" asp-area="" asp-controller="YeuThich" asp-action="Index">Yêu thích</a>
+    }
+</nav>

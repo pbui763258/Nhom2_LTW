@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <meta name="theme-color" content="#0F3D3A" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -27,10 +28,8 @@
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Shop" asp-action="Index">Cửa hàng</a></li>
-                    
-                    <!-- MENU THƯƠNG HIỆU TỪ VIEWCOMPONENT ĐƯỢC CHÈN Ở ĐÂY -->
-                    @await Component.InvokeAsync("BrandMenu")
+                    @await Component.InvokeAsync("MenuCuaHang")
+                    @await Component.InvokeAsync("DaXemGanDay")
                     <li class="nav-item"><a class="nav-link" asp-controller="TuVan" asp-action="Index">Tư vấn</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="gioi-thieu">Giới thiệu</a></li>
                     <li class="nav-item"><a class="nav-link" href="#lien-he">Liên hệ</a></li>
@@ -39,8 +38,6 @@
                     <form asp-controller="Shop" asp-action="Index" method="get" role="search" class="flex-grow-1 flex-lg-grow-0" data-goiy="@Url.Action("Goiy", "Shop")">
                         <input type="search" name="tuKhoa" class="form-control rounded-pill" placeholder="Tìm tên đồng hồ…" aria-label="Tìm đồng hồ" />
                     </form>
-                    
-                    <!-- NÚT GIỎ HÀNG TỪ VIEWCOMPONENT ĐƯỢC CHÈN Ở ĐÂY -->
                     @await Component.InvokeAsync("CartSummary")
 
                     @if (User.Identity?.IsAuthenticated == true)
@@ -54,7 +51,7 @@
                             <a class="small text-nowrap" asp-controller="YeuThich" asp-action="Index">Yêu thích</a>
                             <a class="small text-nowrap" asp-controller="DonHang" asp-action="Index">Đơn của tôi</a>
                         }
-                        <span class="small text-body-secondary text-nowrap">Xin chào, <b class="text-primary">@(User.FindFirst("HoTen")?.Value ?? User.Identity.Name)</b></span>
+                        <a class="small text-body-secondary text-nowrap text-decoration-none" asp-area="" asp-controller="Account" asp-action="HoSo" title="Hồ sơ và đổi mật khẩu">Xin chào, <b class="text-primary">@(User.FindFirst("HoTen")?.Value ?? User.Identity.Name)</b></a>
                         <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
                             <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill">Đăng xuất</button>
                         </form>
@@ -81,11 +78,13 @@
             </div>
         </div>
     </footer>
-    <div id="compareBar" class="d-none position-fixed bottom-0 start-50 translate-middle-x mb-3 bg-primary text-white rounded-pill shadow-lg px-4 py-2 align-items-center gap-3" style="z-index:1040" data-url="@Url.Action("SoSanh", "Shop")">
-        <span><b data-count>0</b>/3 đồng hồ</span>
-        <a class="btn btn-warning btn-sm rounded-pill disabled" href="#">So sánh</a>
+    <!-- Thanh so sánh nằm sát mép phải màn hình (giữa chiều cao), không che phần cuối trang -->
+    <aside id="compareBar" class="d-none position-fixed top-50 end-0 translate-middle-y bg-primary text-white shadow-lg rounded-start-4 px-3 py-3 flex-column align-items-center gap-2 text-center" style="z-index:1040;width:104px" data-url="@Url.Action("SoSanh", "Shop")" aria-label="So sánh đồng hồ">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        <span class="small lh-sm"><b data-count class="fs-5">0</b>/3<br />đồng hồ</span>
+        <a class="btn btn-warning btn-sm rounded-pill disabled w-100 px-1 text-nowrap" href="#">So sánh</a>
         <button type="button" class="btn btn-sm btn-link text-white-50 p-0">Xóa</button>
-    </div>
+    </aside>
     <div class="offcanvas offcanvas-end" tabindex="-1" id="quickView" aria-label="Xem nhanh sản phẩm" style="--bs-offcanvas-width:440px">
         <div class="offcanvas-header pb-0"><button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" aria-label="Đóng"></button></div>
         <div class="offcanvas-body"></div>

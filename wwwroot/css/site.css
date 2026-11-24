@@ -123,3 +123,28 @@ label[data-bs-toggle="tooltip"] { cursor: help; text-decoration: underline dotte
     .product-card strong.fs-5 { font-size: 1rem !important; }
     .product-card .btn-sm { font-size: .8rem; padding: .3rem .4rem; }
 }
+
+/* Menu "Cửa hàng" 2 cấp + "Đã xem gần đây": màn hình rộng thì rê chuột là mở (bấm vẫn mở/đóng được; điện thoại dùng bấm) */
+.nav-mega > .dropdown-menu { min-width: min(34rem, 92vw); }
+.nav-recent > .dropdown-menu { min-width: min(20rem, 92vw); }
+.min-w-0 { min-width: 0; }
+@media (min-width: 992px) {
+    .navbar .nav-mega:hover > .dropdown-menu,
+    .navbar .nav-recent:hover > .dropdown-menu { display: block; margin-top: 0; }
+}
+.nav-mega .dropdown-item:hover, .nav-mega .dropdown-item:focus,
+.nav-recent .dropdown-item:hover, .nav-recent .dropdown-item:focus { background-color: var(--bs-primary-bg-subtle, #e6efee); }
+
+/* ---- Admin: nhóm menu "Sản phẩm" (bấm để xổ ra Đồng hồ / Thương hiệu / Loại máy) ---- */
+.admin-group { border-radius: .5rem; overflow: hidden; }
+.admin-group.open { background: rgba(0,0,0,.16); }
+.admin-group-toggle { background: transparent; border: 0; }
+.admin-group-toggle:hover { background: rgba(255,255,255,.08); }
+.admin-group-toggle .chev { transition: transform .2s ease; }
+.admin-group-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.admin-sub { padding: .15rem 0 .5rem; }
+.admin-sub a { display: flex; align-items: center; gap: .75rem; padding: .55rem 1rem .55rem 1.6rem; color: rgba(255,255,255,.68); text-decoration: none; border-radius: .4rem; }
+.admin-sub a:hover { color: #fff; background: rgba(255,255,255,.07); }
+.admin-sub a.active { color: #fff; font-weight: 600; background: var(--bs-warning); }
+.admin-sub .sub-ico { flex-shrink: 0; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .admin-group-toggle .chev { transition: none; } }

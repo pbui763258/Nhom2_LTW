@@ -8,7 +8,6 @@ namespace ChronoWatch.ViewModels
         public List<DongHo> BanChay { get; set; } = new();
         public List<ThuongHieu> ThuongHieus { get; set; } = new();
         public List<LoaiMay> LoaiMays { get; set; } = new();
-        public List<DongHo> DaXem { get; set; } = new();
     }
     public class ShopViewModel
     {
