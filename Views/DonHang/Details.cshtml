@@ -48,6 +48,51 @@
                 }
                 </ul>
             </div></div>
+            @if (Model.YeuCauHoan is { } yc)
+            {
+                <div class="card rounded-4 border-0 shadow-sm mt-3"><div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h6 text-primary mb-0">Yêu cầu hoàn hàng</h2>
+                        <span class="badge rounded-pill text-bg-@yc.MauTT">@yc.NhanTT</span>
+                    </div>
+                    <p class="mb-1"><b>@yc.LyDo</b></p>
+                    <p class="mb-1 small text-body-secondary">@yc.MoTa</p>
+                    <p class="mb-0 small text-body-secondary">Gửi lúc @yc.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                    @if (yc.TrangThai != 0)
+                    {
+                        <div class="border-top mt-3 pt-3 small">
+                            <b>Phản hồi từ shop</b> (@yc.NgayXuLy?.ToString("dd/MM/yyyy HH:mm"))<br />
+                            @(string.IsNullOrWhiteSpace(yc.PhanHoi) ? (yc.TrangThai == 1 ? "Shop đã chấp nhận yêu cầu hoàn hàng của bạn." : "—") : yc.PhanHoi)
+                        </div>
+                    }
+                </div></div>
+            }
+            else if (Model.XinHoanDuoc)
+            {
+                <div class="card rounded-4 border-0 shadow-sm mt-3"><div class="card-body">
+                    <h2 class="h6 text-primary">Gặp vấn đề với đơn hàng?</h2>
+                    <p class="small text-body-secondary">Bạn có thể xin hoàn hàng đến hết @Model.HanHoan.ToString("dd/MM/yyyy HH:mm") (@YeuCauHoan.SoNgayToiDa ngày kể từ khi nhận hàng).</p>
+                    <button class="btn btn-outline-danger rounded-pill w-100" type="button" data-bs-toggle="collapse" data-bs-target="#form-hoan">Yêu cầu hoàn hàng</button>
+                    <form id="form-hoan" class="collapse mt-3" asp-action="XinHoan" asp-route-id="@Model.MaDon" method="post">
+                        <div class="mb-2">
+                            <label class="form-label small mb-1" for="lyDo">Lý do</label>
+                            <select class="form-select" id="lyDo" name="lyDo" required>
+                                <option value="">— Chọn lý do —</option>
+                                @foreach (var l in YeuCauHoan.LyDoHopLe) { <option value="@l">@l</option> }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small mb-1" for="moTa">Mô tả vấn đề</label>
+                            <textarea class="form-control" id="moTa" name="moTa" rows="4" minlength="10" maxlength="1000" required placeholder="Ví dụ: kim giây không chạy, mặt kính có vết nứt…"></textarea>
+                        </div>
+                        <button class="btn btn-danger rounded-pill w-100" type="submit">Gửi yêu cầu</button>
+                    </form>
+                </div></div>
+            }
+            else if (Model.TrangThai == 2)
+            {
+                <p class="small text-body-secondary mt-3 mb-0">Đã quá thời hạn @YeuCauHoan.SoNgayToiDa ngày để xin hoàn hàng.</p>
+            }
         </div>
     </div>
 </div>

@@ -24,19 +24,56 @@
             <aside class="col-md-3 col-xl-2 bg-primary text-white">
                 <div class="sticky-md-top p-3 d-flex flex-column gap-3">
                     <div class="brand fs-5">CHRONO<span class="text-warning ms-2 fw-semibold">admin</span></div>
+                    @{
+                        string Ico(string paths) => "<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" class=\"flex-shrink-0\">" + paths + "</svg>";
+                        var icoNha = Ico("<path d=\"M3 10.5 12 3l9 7.5V21H3z\"/><path d=\"M9 21v-7h6v7\"/>");
+                        var icoThe = Ico("<path d=\"M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7\" cy=\"7\" r=\"1.2\" fill=\"currentColor\"/>");
+                        var icoNguoi = Ico("<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1\"/>");
+                        var icoGio = Ico("<circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6\"/>");
+                        var icoHoan = Ico("<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10a6 6 0 0 1 0 12h-3\"/>");
+                        var icoGiam = Ico("<path d=\"M19 5 5 19\"/><circle cx=\"7\" cy=\"7\" r=\"2.2\"/><circle cx=\"17\" cy=\"17\" r=\"2.2\"/>");
+                        var chev = "<svg class=\"sub-ico\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 17 5-5-5-5M13 17l5-5-5-5\"/></svg>";
+                        var chevDown = "<svg class=\"chev\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>";
+                        var nhomSanPham = ctrl is "DongHo" or "ThuongHieu" or "LoaiMay";
+                        var nhomKhach = ctrl is "KhachHang" or "LoaiKhachHang";
+                    }
                     <nav class="nav nav-pills flex-md-column gap-1">
-                        <a class="nav-link text-white @(ctrl == "Home" ? "active" : "")" asp-area="Admin"
-                           asp-controller="Home" asp-action="Index">Tổng quan</a>
-                        <a class="nav-link text-white @(ctrl == "DongHo" ? "active" : "")" asp-area="Admin"
-                           asp-controller="DongHo" asp-action="Index">Đồng hồ</a>
-                        <a class="nav-link text-white @(ctrl == "DonHang" ? "active" : "")" asp-area="Admin"
-                           asp-controller="DonHang" asp-action="Index">Đơn hàng</a>
-                        <a class="nav-link text-white @(ctrl == "MaGiamGia" ? "active" : "")" asp-area="Admin"
-                           asp-controller="MaGiamGia" asp-action="Index">Mã giảm giá</a>
-                        <a class="nav-link text-white @(ctrl == "ThuongHieu" ? "active" : "")" asp-area="Admin"
-                           asp-controller="ThuongHieu" asp-action="Index">Thương hiệu</a>
-                        <a class="nav-link text-white @(ctrl == "LoaiMay" ? "active" : "")" asp-area="Admin"
-                           asp-controller="LoaiMay" asp-action="Index">Loại máy</a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2 @(ctrl == "Home" ? "active" : "")" asp-area="Admin"
+                           asp-controller="Home" asp-action="Index">@Html.Raw(icoNha)Tổng quan</a>
+
+                        <div class="admin-group @(nhomSanPham ? "open" : "")">
+                            <button class="nav-link text-white w-100 text-start d-flex align-items-center gap-2 admin-group-toggle" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#nhomSanPham" aria-expanded="@(nhomSanPham ? "true" : "false")" aria-controls="nhomSanPham">
+                                @Html.Raw(icoThe)<span class="flex-grow-1">Sản phẩm</span>@Html.Raw(chevDown)
+                            </button>
+                            <div class="collapse @(nhomSanPham ? "show" : "")" id="nhomSanPham">
+                                <div class="admin-sub d-flex flex-column">
+                                    <a class="@(ctrl == "DongHo" ? "active" : "")" asp-area="Admin" asp-controller="DongHo" asp-action="Index">@Html.Raw(chev)Đồng hồ</a>
+                                    <a class="@(ctrl == "ThuongHieu" ? "active" : "")" asp-area="Admin" asp-controller="ThuongHieu" asp-action="Index">@Html.Raw(chev)Thương hiệu</a>
+                                    <a class="@(ctrl == "LoaiMay" ? "active" : "")" asp-area="Admin" asp-controller="LoaiMay" asp-action="Index">@Html.Raw(chev)Loại máy</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-group @(nhomKhach ? "open" : "")">
+                            <button class="nav-link text-white w-100 text-start d-flex align-items-center gap-2 admin-group-toggle" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#nhomKhach" aria-expanded="@(nhomKhach ? "true" : "false")" aria-controls="nhomKhach">
+                                @Html.Raw(icoNguoi)<span class="flex-grow-1">Khách hàng</span>@Html.Raw(chevDown)
+                            </button>
+                            <div class="collapse @(nhomKhach ? "show" : "")" id="nhomKhach">
+                                <div class="admin-sub d-flex flex-column">
+                                    <a class="@(ctrl == "KhachHang" ? "active" : "")" asp-area="Admin" asp-controller="KhachHang" asp-action="Index">@Html.Raw(chev)Khách hàng</a>
+                                    <a class="@(ctrl == "LoaiKhachHang" ? "active" : "")" asp-area="Admin" asp-controller="LoaiKhachHang" asp-action="Index">@Html.Raw(chev)Loại khách hàng</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a class="nav-link text-white d-flex align-items-center gap-2 @(ctrl == "DonHang" ? "active" : "")" asp-area="Admin"
+                           asp-controller="DonHang" asp-action="Index">@Html.Raw(icoGio)Đơn hàng</a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2 @(ctrl == "HoanHang" ? "active" : "")" asp-area="Admin"
+                           asp-controller="HoanHang" asp-action="Index">@Html.Raw(icoHoan)Hoàn hàng</a>
+                        <a class="nav-link text-white d-flex align-items-center gap-2 @(ctrl == "MaGiamGia" ? "active" : "")" asp-area="Admin"
+                           asp-controller="MaGiamGia" asp-action="Index">@Html.Raw(icoGiam)Mã giảm giá</a>
                     </nav>
                     <a class="btn btn-outline-light btn-sm" asp-area="" asp-controller="Home" asp-action="Index">Về
                         trang cửa hàng</a>

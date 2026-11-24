@@ -1,0 +1,51 @@
+@model DoiMatKhauViewModel
+@{ ViewData["Title"] = "Đổi mật khẩu"; }
+<div class="container-xxl py-4">
+    <h1 class="h2 text-primary mb-4">Tài khoản của tôi</h1>
+    <div class="row g-4">
+        <div class="col-lg-3"><partial name="_MenuTaiKhoan" /></div>
+        <div class="col-lg-9">
+            <div class="card rounded-4 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-1">Đổi mật khẩu</h2>
+                    <p class="text-body-secondary mb-4">Nên dùng mật khẩu dài, không trùng với các trang web khác.</p>
+
+                    <form asp-action="DoiMatKhau" method="post" style="max-width:560px">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="MatKhauCu" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="MatKhauCu" class="form-control" autocomplete="current-password" autofocus />
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-pw aria-label="Hiện mật khẩu">Hiện</button>
+                            </div>
+                            <span asp-validation-for="MatKhauCu"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="MatKhauMoi" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="MatKhauMoi" class="form-control" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-pw aria-label="Hiện mật khẩu">Hiện</button>
+                            </div>
+                            <span asp-validation-for="MatKhauMoi"></span>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="NhapLaiMatKhauMoi" class="form-label"></label>
+                            <input asp-for="NhapLaiMatKhauMoi" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="NhapLaiMatKhauMoi"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Đổi mật khẩu</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Nút Hiện/Ẩn mật khẩu: layout người dùng chưa nạp auth.js (chỉ layout đăng nhập có), nên trang này tự nạp *@
+<script src="~/js/auth.js" asp-append-version="true"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

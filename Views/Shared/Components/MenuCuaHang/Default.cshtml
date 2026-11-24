@@ -1,0 +1,29 @@
+@model ChronoWatch.ViewComponents.MenuCuaHangViewModel
+<li class="nav-item dropdown nav-mega">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Cửa hàng</a>
+    <div class="dropdown-menu p-3 border-0 shadow">
+        <div class="row g-3">
+            <div class="col-6 col-md-4">
+                <h6 class="dropdown-header px-0">Theo thương hiệu</h6>
+                @foreach (var t in Model.ThuongHieu) { <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-maTH="@t.MaTh">@t.TenTh</a> }
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="dropdown-header px-0">Theo loại máy</h6>
+                @foreach (var l in Model.LoaiMay) { <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-maLM="@l.MaLm">@l.TenLm</a> }
+            </div>
+            <div class="col-12 col-md-4">
+                <h6 class="dropdown-header px-0">Dành cho</h6>
+                <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-gioiTinh="Nam">Nam</a>
+                <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-gioiTinh="Nữ">Nữ</a>
+                <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-gioiTinh="Unisex">Unisex</a>
+                <h6 class="dropdown-header px-0 mt-2">Theo phong cách</h6>
+                @foreach (var pc in DongHo.DanhSachPhongCach)
+                {
+                    <a class="dropdown-item rounded-2" asp-controller="Shop" asp-action="Index" asp-route-phongCach="@pc">@pc</a>
+                }
+            </div>
+        </div>
+        <hr class="my-2" />
+        <a class="dropdown-item rounded-2 fw-semibold text-primary" asp-controller="Shop" asp-action="Index">Xem tất cả đồng hồ →</a>
+    </div>
+</li>

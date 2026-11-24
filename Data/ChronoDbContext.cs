@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using ChronoWatch.Models;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +41,12 @@ public partial class ChronoDbContext : DbContext
     public virtual DbSet<ThuongHieu> ThuongHieus { get; set; }
 
     public virtual DbSet<YeuThich> YeuThiches { get; set; }
+
+    public virtual DbSet<YeuCauHoan> YeuCauHoans { get; set; }
+
+    public virtual DbSet<LoaiKhachHang> LoaiKhachHangs { get; set; }
+
+    public virtual DbSet<PhanLoaiKhachHang> PhanLoaiKhachHangs { get; set; }
 
 //     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 // #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
@@ -327,6 +333,54 @@ public partial class ChronoDbContext : DbContext
             entity.HasOne(d => d.MaTkNavigation).WithMany(p => p.YeuThiches)
                 .HasForeignKey(d => d.MaTk)
                 .HasConstraintName("FK_YeuThich_TaiKhoan");
+        });
+
+        modelBuilder.Entity<YeuCauHoan>(entity =>
+        {
+            entity.HasKey(e => e.MaYc);
+
+            entity.ToTable("YeuCauHoan");
+
+            entity.HasIndex(e => e.MaDon, "UQ_YeuCauHoan_Don").IsUnique();
+
+            entity.Property(e => e.MaYc).HasColumnName("MaYC");
+            entity.Property(e => e.MaTk).HasColumnName("MaTK");
+            entity.Property(e => e.LyDo).HasMaxLength(100);
+            entity.Property(e => e.MoTa).HasMaxLength(1000);
+            entity.Property(e => e.PhanHoi).HasMaxLength(500);
+            entity.Property(e => e.NgayTao)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.NgayXuLy).HasColumnType("datetime");
+
+            entity.HasOne<DonHang>().WithMany().HasForeignKey(e => e.MaDon);
+            entity.HasOne<TaiKhoan>().WithMany().HasForeignKey(e => e.MaTk);
+        });
+
+        modelBuilder.Entity<LoaiKhachHang>(entity =>
+        {
+            entity.HasKey(e => e.MaLoaiKh);
+
+            entity.ToTable("LoaiKhachHang");
+
+            entity.HasIndex(e => e.TenLoai, "UQ_LoaiKhachHang_Ten").IsUnique();
+
+            entity.Property(e => e.MaLoaiKh).HasColumnName("MaLoaiKH");
+            entity.Property(e => e.TenLoai).HasMaxLength(50);
+            entity.Property(e => e.MoTa).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<PhanLoaiKhachHang>(entity =>
+        {
+            entity.HasKey(e => e.MaTk);
+
+            entity.ToTable("PhanLoaiKhachHang");
+
+            entity.Property(e => e.MaTk).HasColumnName("MaTK").ValueGeneratedNever();
+            entity.Property(e => e.MaLoaiKh).HasColumnName("MaLoaiKH");
+
+            entity.HasOne<TaiKhoan>().WithMany().HasForeignKey(e => e.MaTk).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<LoaiKhachHang>().WithMany().HasForeignKey(e => e.MaLoaiKh);
         });
 
         OnModelCreatingPartial(modelBuilder);

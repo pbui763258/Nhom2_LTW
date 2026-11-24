@@ -1,0 +1,31 @@
+@model List<DanhMuc>
+<section class="card rounded-4 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0">Danh sách @ViewBag.Ten (@Model.Count)</h2>
+            <a class="btn btn-primary btn-sm" asp-action="Create">Thêm @ViewBag.Ten</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Tên</th><th>Mô tả</th><th>Trạng thái</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td class="text-nowrap">@m.Ten</td>
+                        <td class="text-body-secondary">@m.MoTa</td>
+                        <td>@if (m.TrangThai == 1) { <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Hiện</span> } else { <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">Ẩn</span> }</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <a asp-action="Edit" asp-route-id="@m.Ma">Sửa</a>
+                                <form asp-action="Toggle" asp-route-id="@m.Ma" method="post"><button type="submit" class="btn btn-link p-0">@(m.TrangThai == 1 ? "Ẩn" : "Hiện lại")</button></form>
+                                <form asp-action="Delete" asp-route-id="@m.Ma" method="post" onsubmit="return confirm('Xóa hẳn @ViewBag.Ten này? Chỉ xóa được khi không còn đồng hồ / khách hàng nào thuộc mục này.');"><button type="submit" class="btn btn-link link-danger p-0">Xóa</button></form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

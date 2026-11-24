@@ -151,14 +151,3 @@
         </div>
     </div>
 }
-
-@{ var daXem = (List<DongHo>?)ViewBag.DaXem; }
-@if (daXem != null && daXem.Count > 0)
-{
-    <div class="container-xxl pb-5">
-        <h2 class="h4 text-primary mb-4">Đã xem gần đây</h2>
-        <div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4">
-            @foreach (var d in daXem) { <div class="col"><partial name="_DongHoCard" model="d" /></div> }
-        </div>
-    </div>
-}

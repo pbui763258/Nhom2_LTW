@@ -87,7 +87,6 @@ namespace ChronoWatch.Controllers
             ViewBag.HinhAnh = dongHo.HinhAnhs.OrderBy(h => h.ThuTu).Select(h => h.DuongDan).ToList();
             ViewBag.DanhGia = await _context.DanhGia.AsNoTracking().Where(d => d.MaDh == id).OrderByDescending(d => d.NgayTao)
                 .Select(d => new DanhGiaItem(d.MaTkNavigation.HoTen, d.SoSao, d.NoiDung, d.NgayTao)).ToListAsync();
-            ViewBag.DaXem = await Services.DaXem.LayAsync(HttpContext.Session, _context, id);
             Services.DaXem.Add(HttpContext.Session, id);
             return View(dongHo);
         }
