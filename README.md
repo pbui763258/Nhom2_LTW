@@ -46,8 +46,8 @@ Mật khẩu băm PBKDF2 (`Services/PasswordHasher.cs`).
 
 | Vai trò | Tên đăng nhập | Mật khẩu test |
 |---------|---------------|---------------|
-| Admin | _(điền)_ | _(điền)_ |
-| Khách | _(điền)_ | _(điền)_ |
+| Admin | admin | Admin@123 |
+| Khách | kh | Kh@123456 |
 
 Tạo Admin: đăng ký bình thường tại `/Account/Register`, rồi chạy
 `UPDATE TaiKhoan SET VaiTro = 'Admin' WHERE TenDangNhap = '<tên>';`
