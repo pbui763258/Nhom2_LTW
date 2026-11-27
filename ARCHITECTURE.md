@@ -2,6 +2,7 @@
 
 ## 1. Sơ đồ phân lớp
 
+```mermaid
 flowchart TD
     B[Trình duyệt] --> MW[Middleware: ExceptionHandler, StatusCodePages, Session, Authentication, Authorization]
     MW --> C1[Controllers/ - phía khách<br/>Home, Shop, Cart, DonHang, YeuThich, TuVan, Account]
@@ -15,6 +16,8 @@ flowchart TD
     D --> DB[(SQL Server QuanLyShopDongHo)]
     C1 --> V1[Views/ + _LayoutUser<br/>ViewComponents: BrandMenu, CartSummary, MenuCuaHang, DaXemGanDay]
     C2 --> V2[Areas/Admin/Views + _LayoutAdmin]
+
+```
 
 * **Layout:** Dùng 3 layout tách biệt: `_LayoutUser` (khách), `_LayoutAdmin` (quản trị), `_LayoutAuth` (đăng nhập/đăng ký).
 * **ViewComponent:** Các widget động tự load dữ liệu độc lập gồm `BrandMenu` (cache 15 phút), `CartSummary` (số lượng trong giỏ), `MenuCuaHang` (menu 2 cấp) và `DaXemGanDay` (lịch sử xem).
