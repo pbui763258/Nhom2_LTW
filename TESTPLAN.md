@@ -1,6 +1,6 @@
 # Kế hoạch và kết quả kiểm thử (Test Plan)
 
-Nhóm không viết unit test tự động (`dotnet test`) mà chia nhau kiểm thử thủ công từng chức năng trên máy cá nhân (`http://localhost:5267`) và kiểm tra lại lần cuối sau khi đẩy lên host Somee (`http://nhom2ltw.somee.com`). Để khách quan, bạn làm chức năng này sẽ do bạn khác trong nhóm test lại.
+Nhóm không viết unit test tự động (`dotnet test`) mà chia nhau kiểm thử thủ công từng chức năng trên máy cá nhân (`http://localhost:5267`) và kiểm tra lại lần cuối sau khi đẩy lên host Somee (`http://nhom2ltw.somee.com`). 
 
 | # | Chức năng | Các bước thực hiện | Kết quả mong đợi | Kết quả | Người test & Ghi chú thực tế |
 |---|-----------|--------------------|------------------|---------|------------------------------|

@@ -1,13 +1,7 @@
-Chuẩn rồi bạn, để `ARCHITECTURE.md` khớp với các cập nhật mới nhất của nhóm (thêm `TuVan`, các controller mới bên Admin như `HoanHang`, `KhachHang`, `LoaiKhachHang` cùng 3 bảng mới dưới DB) thì mình cập nhật lại sơ đồ và mô tả trong `ARCHITECTURE.md` cho đồng bộ hết.
-
-Bạn copy toàn bộ nội dung dưới đây dán đè vào `ARCHITECTURE.md` trong VS Code rồi push cùng đợt với mấy file kia nhé:
-
-```markdown
 # Kiến trúc ChronoWatch
 
 ## 1. Sơ đồ phân lớp
 
-```mermaid
 flowchart TD
     B[Trình duyệt] --> MW[Middleware: ExceptionHandler, StatusCodePages, Session, Authentication, Authorization]
     MW --> C1[Controllers/ - phía khách<br/>Home, Shop, Cart, DonHang, YeuThich, TuVan, Account]
@@ -21,8 +15,6 @@ flowchart TD
     D --> DB[(SQL Server QuanLyShopDongHo)]
     C1 --> V1[Views/ + _LayoutUser<br/>ViewComponents: BrandMenu, CartSummary, MenuCuaHang, DaXemGanDay]
     C2 --> V2[Areas/Admin/Views + _LayoutAdmin]
-
-```
 
 * **Layout:** Dùng 3 layout tách biệt: `_LayoutUser` (khách), `_LayoutAdmin` (quản trị), `_LayoutAuth` (đăng nhập/đăng ký).
 * **ViewComponent:** Các widget động tự load dữ liệu độc lập gồm `BrandMenu` (cache 15 phút), `CartSummary` (số lượng trong giỏ), `MenuCuaHang` (menu 2 cấp) và `DaXemGanDay` (lịch sử xem).
