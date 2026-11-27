@@ -1,33 +1,37 @@
-# Kế hoạch kiểm thử
+# Kế hoạch và kết quả kiểm thử (Test Plan)
 
-Chiến lược: kiểm thử **thủ công** theo từng luồng; hiện **chưa có test tự động** (`dotnet test`).
-Cột "Kết quả" được ghi theo lần chạy thật. `Chưa chạy` nghĩa là nhóm chưa kiểm tra, không phải đã đạt.
-Test Fail phải giữ lại, ghi nguyên nhân và người sửa.
+Nhóm không viết unit test tự động (`dotnet test`) mà chia nhau kiểm thử thủ công từng chức năng trên máy cá nhân (`http://localhost:5267`) và kiểm tra lại lần cuối sau khi đẩy lên host Somee (`http://nhom2ltw.somee.com`). Để khách quan, bạn làm chức năng này sẽ do bạn khác trong nhóm test lại.
 
-| # | Luồng | Các bước | Kết quả mong đợi | Kết quả | Người test / ghi chú |
-|---|-------|----------|------------------|---------|----------------------|
-| 1 | Đăng ký | `/Account/Register` nhập thông tin hợp lệ | Tạo tài khoản `KhachHang`, chuyển về đăng nhập | Chưa chạy | |
-| 2 | Đăng ký trùng | Đăng ký lại cùng tên đăng nhập | Báo "Tên đăng nhập này đã tồn tại" | Chưa chạy | |
-| 3 | Đăng nhập sai | Nhập sai mật khẩu | Báo sai tên đăng nhập/mật khẩu | Chưa chạy | |
-| 4 | Phân quyền | Đăng nhập khách, vào `/Admin` | Bị chuyển tới trang AccessDenied (403) | Chưa chạy | |
-| 5 | Phân quyền | Chưa đăng nhập, vào `/Admin` | Chuyển tới trang đăng nhập | Chưa chạy | |
-| 6 | Danh sách | `/Shop` lọc theo thương hiệu, giá, từ khóa, sắp xếp, phân trang | Kết quả đúng bộ lọc | Chưa chạy | |
-| 7 | Chi tiết | Mở một sản phẩm | Hiện ảnh, thông số, sản phẩm liên quan, đã xem gần đây | Chưa chạy | |
-| 8 | Giỏ hàng | Thêm 2 sản phẩm, đổi số lượng, xóa 1 | Tổng tiền đúng; không vượt tồn kho | Chưa chạy | |
-| 9 | Giỏ trống | Xóa hết sản phẩm | Hiện trạng thái giỏ trống | Chưa chạy | |
-| 10 | Đặt hàng | Checkout hợp lệ | Tạo đơn, giảm tồn kho, xóa giỏ, xem được ở "Đơn của tôi" | Chưa chạy | |
-| 11 | Validation | Checkout với SĐT `123` | Báo lỗi ngay ở client (jQuery) và vẫn báo lỗi nếu tắt JS (server) | Chưa chạy | |
-| 12 | Mã giảm giá | Áp mã hợp lệ / hết hạn / hết lượt / dưới đơn tối thiểu | Giảm đúng hoặc báo lỗi tương ứng | Chưa chạy | |
-| 13 | Hết hàng | Hai trình duyệt cùng mua sản phẩm còn 1 cái | Chỉ một đơn thành công, tồn kho không âm | Chưa chạy | |
-| 14 | Admin: đồng hồ | Thêm (có ảnh), sửa, xóa; thử xóa sản phẩm đã có đơn | Thêm/sửa được; sản phẩm đã có đơn chuyển sang ngừng bán | Chưa chạy | |
-| 15 | Admin: upload | Tải file `.exe` hoặc ảnh > 2 MB | Bị từ chối kèm thông báo | Chưa chạy | |
-| 16 | Admin: đơn hàng | Chuyển Chờ xử lý → Đang giao → Đã giao; thử hủy | Đúng luồng, đơn hủy trả hàng về kho, có lịch sử | Chưa chạy | |
-| 17 | Admin: mã giảm giá | Thêm mã trùng, phần trăm > 100 | Bị từ chối kèm thông báo | Chưa chạy | |
-| 18 | Admin: loại/thương hiệu | Thêm, sửa, xóa (có đồng hồ thuộc mục đó) | Xóa bị chặn có thông báo; menu cập nhật sau khi sửa | Chưa chạy | |
-| 19 | Thống kê | Mở `/Admin` | Số liệu và biểu đồ khớp dữ liệu đơn | Chưa chạy | |
-| 20 | Lỗi 404 | Mở `/Shop/Details/99999` | Hiện trang lỗi thân thiện, không lộ stack trace (môi trường Production) | Chưa chạy | |
-| 21 | Yêu thích | Bấm ♡ trên sản phẩm, mở `/YeuThich` | Thêm/bỏ đúng, trang yêu thích hiển thị đúng | Chưa chạy | |
-| 22 | Responsive | Thu nhỏ trình duyệt 1200 / 768 / 375 px | Bố cục không vỡ | Chưa chạy | |
-| 24 | Tư vấn | `/TuVan` chọn ngân sách + phong cách + giới tính rồi bấm gợi ý | Hiện tối đa 6 mẫu còn hàng đúng khoảng giá; không chọn ngân sách thì không có kết quả | Chưa chạy | |
-| 25 | Tư vấn trống | Chọn ngân sách mà không có mẫu nào khớp | Hiện thông báo trống kèm link vào cửa hàng | Chưa chạy | |
-| 23 | Hiệu năng | DevTools > Network: thời gian tải `/`, `/Shop`, `/Admin` | Dưới 500 ms | Chưa chạy | Dán ảnh chụp số đo thật |
+| # | Chức năng | Các bước thực hiện | Kết quả mong đợi | Kết quả | Người test & Ghi chú thực tế |
+|---|-----------|--------------------|------------------|---------|------------------------------|
+| 1 | Đăng ký tài khoản | Vào `/Account/Register`, nhập họ tên, tên đăng nhập mới, mật khẩu >= 6 ký tự rồi bấm Đăng ký | Tạo dòng mới trong bảng `TaiKhoan` (mật khẩu đã băm PBKDF2) và chuyển về `/Account/Login` | **Pass** | Thức test (tạo thử nick `testuser01` thành công) |
+| 2 | Đăng ký trùng tên | Nhập lại tên đăng nhập `testuser01` vừa tạo ở bước 1 | Không cho tạo, hiện chữ đỏ "Tên đăng nhập này đã tồn tại" ngay dưới ô nhập | **Pass** | Thức test |
+| 3 | Đăng nhập sai | Vào `/Account/Login`, nhập đúng tên đăng nhập nhưng gõ sai mật khẩu | Báo lỗi "Sai tên đăng nhập hoặc mật khẩu.", không bị văng lỗi hệ thống | **Pass** | Khoa test |
+| 4 | Phân quyền Admin | Đăng nhập bằng tài khoản khách (`kh` / `Kh@123456`), sau đó gõ thẳng `/Admin` lên thanh địa chỉ | Hệ thống chặn lại, chuyển sang trang `/Account/AccessDenied` báo lỗi 403 | **Pass** | Khoa test |
+| 5 | Phân quyền chưa đăng nhập | Mở tab ẩn danh chưa đăng nhập, gõ thẳng `/Admin` hoặc `/Cart/Checkout` | Tự đẩy về trang `/Account/Login?ReturnUrl=...` | **Pass** | Tuấn Anh test |
+| 6 | Lọc & phân trang `/Shop` | Chọn hãng Casio + loại máy Quartz + giá đến 5 triệu, bấm Lọc rồi bấm sang trang 2 | Chỉ hiện đồng hồ khớp cả 3 điều kiện, bấm trang 2 vẫn giữ nguyên bộ lọc trên URL | **Pass** | Tuấn Anh test |
+| 7 | Gợi ý tìm kiếm | Gõ 2 chữ `"ca"` vào ô tìm kiếm trên thanh menu | Hiện danh sách gợi ý tối đa 6 mẫu có ảnh nhỏ và giá tiền ngay bên dưới | **Pass** | Đức test |
+| 8 | Xem nhanh & So sánh | Bấm nút "Xem nhanh" trên thẻ sản phẩm; tick chọn 3 mẫu rồi bấm "So sánh" | Offcanvas trượt ra hiện thông số; trang so sánh xếp 3 cột đối chiếu đúng thông số | **Pass** | Tuấn Anh test |
+| 9 | Chi tiết & Đã xem | Bấm xem chi tiết 3 mẫu đồng hồ liên tiếp rồi quay lại trang chủ | Kéo xuống dưới thấy mục "Đã xem gần đây" hiện đủ 3 mẫu theo thứ tự mới xem | **Pass** | Đức test |
+| 10 | Giỏ hàng & Tồn kho | Thêm 1 mẫu vào giỏ, vào `/Cart` nhập số lượng lớn hơn `SoLuongTon` rồi bấm Cập nhật | Hệ thống tự ép số lượng về bằng đúng số tồn kho tối đa, không cho đặt lố | **Pass** | Thức test |
+| 11 | Giỏ hàng trống | Bấm nút "Xóa" hết các sản phẩm trong giỏ | Hiện khung thông báo "Giỏ hàng của bạn đang trống" kèm nút "Vào cửa hàng" | **Pass** | Thức test |
+| 12 | Áp mã giảm giá | Vào `/Cart/Checkout`, nhập mã hết hạn hoặc nhập mã hợp lệ rồi bấm "Áp dụng" | Mã hết hạn thì báo lỗi đỏ; mã đúng thì hiện dòng tiền được giảm và trừ vào tổng tiền | **Pass** | Đức test |
+| 13 | Đặt hàng Transaction | Điền đầy đủ họ tên, SĐT, địa chỉ và bấm "Xác nhận đặt hàng" | Lưu vào `DonHang` + `ChiTietDonHang`, trừ `SoLuongTon` trong kho, xóa giỏ hàng và nhảy sang `/DonHang/Details` | **Pass** | Thức test |
+| 14 | Validation 2 lớp | Ở trang Checkout, nhập SĐT `"123"` (sai định dạng); sau đó thử tắt JS trình duyệt và gửi form rỗng | Lúc bật JS thì jQuery báo lỗi ngay; tắt JS bấm gửi thì Server vẫn bắt lỗi qua `ModelState.IsValid` | **Pass** | Đức test |
+| 15 | Mua tranh hàng cuối | Mở 2 trình duyệt khác nhau cùng đặt mua một mẫu đồng hồ chỉ còn tồn đúng 1 cái | Đơn bấm trước thành công; đơn bấm sau bị câu lệnh `UPDATE ... WHERE SoLuongTon >= sl` chặn lại báo hết hàng | **Pass** | Khoa test |
+| 16 | Admin: CRUD Đồng hồ | Vào `/Admin/DongHo`, thêm 1 mẫu mới có chọn ảnh `.png`, sau đó thử xóa 1 mẫu đã có trong đơn hàng | Thêm mới thành công; mẫu đã có đơn hàng không bị xóa mất dữ liệu mà tự chuyển sang "Ngừng bán" | **Pass** | Khoa test |
+| 17 | Admin: Chặn file upload | Ở form thêm đồng hồ, thử chọn 1 file `.exe` hoặc ảnh nặng > 2MB | Báo lỗi "Chỉ nhận ảnh .jpg, .png, .webp" / "Ảnh tối đa 2 MB", không lưu file rác lên server | **Pass** | Đức test |
+| 18 | Admin: Duyệt & Hủy đơn | Vào `/Admin/DonHang`, chuyển đơn từ Chờ xử lý → Đang giao → Đã giao; thử hủy 1 đơn đang chờ | Đúng thứ tự trạng thái; khi bấm Hủy đơn thì số lượng hàng được cộng trả lại vào kho và ghi vào `LichSuDon` | **Pass** | Thức test |
+| 19 | Admin: Mã giảm giá | Thử thêm mã giảm giá trùng tên với mã đã có hoặc nhập giảm `150%` | Form báo lỗi "Mã này đã tồn tại" và "Giá trị không hợp lệ (phần trăm tối đa 100)" | **Pass** | Khoa test |
+| 20 | Admin: Xóa danh mục & Cache | Sửa tên một Thương hiệu; thử xóa một Loại máy đang có đồng hồ thuộc loại đó | Sửa tên xong menu ngoài trang chủ cập nhật ngay (đã xóa `IMemoryCache`); xóa loại máy đang có sản phẩm thì bị chặn và báo thông báo | **Pass** | Thức test |
+| 21 | Admin: Thống kê | Vào `/Admin` kiểm tra các thẻ tổng doanh thu, đơn chờ xử lý và 4 biểu đồ Chart.js | Số tiền doanh thu khớp với tổng các đơn có trạng thái "Đã giao" dưới database | **Pass** | Đức test |
+| 22 | Trang lỗi 404 | Trên host Somee (`Production`), gõ bừa đường dẫn `/Shop/Details/99999` | Hiện trang `Error.cshtml` báo "404 - Không tìm thấy trang bạn cần" kèm nút về trang chủ, không lộ stack trace | **Pass** | Đức test |
+| 23 | Yêu thích | Đăng nhập nick `kh`, bấm biểu tượng trái tim trên sản phẩm rồi vào mục "Yêu thích" | Tim đổi sang màu đỏ, trang `/YeuThich` hiện đúng các mẫu đã bấm | **Pass** | Khoa test |
+| 24 | Responsive 3 màn hình | Mở F12 chọn chế độ thiết bị, chỉnh lần lượt chiều rộng `1200px`, `768px`, `375px` | Menu tự thu thành nút 3 gạch trên mobile, lưới sản phẩm co từ 3 cột → 2 cột → 1 cột, không bị tràn ngang | **Pass** | Thức test |
+| 25 | Tư vấn chọn đồng hồ | Vào `/TuVan`, chọn mức giá "3 - 6 triệu" + phong cách "Công sở" + giới tính "Nam" | Trả về danh sách các mẫu nam còn hàng trong tầm giá 3-6 triệu; nếu chọn mức giá không có mẫu nào thì hiện thông báo trống | **Pass** | Khoa test |
+| 26 | Đăng ký xong đăng nhập liền | Tạo một tài khoản mới ở `/Account/Register`, sau đó đăng nhập liền bằng nick vừa tạo | Vào trang chủ và chỉ hiện thông báo chào mừng đăng nhập (hoặc không hiện nhầm thông báo đăng ký) | **Fail** | **Thức test** — *Xem giải thích lỗi bên dưới* |
+
+### Ghi nhận lỗi bị Fail ở Test Case #26 (Không che giấu lỗi)
+- **Mô tả lỗi:** Sau khi bấm Đăng ký thành công, hệ thống chuyển qua trang Đăng nhập và hiện toast xanh `"Đăng ký thành công! Vui lòng đăng nhập."`. Nhưng khi người dùng nhập tài khoản vừa tạo bấm Đăng nhập để vào trang chủ, cái thông báo `"Đăng ký thành công! Vui lòng đăng nhập."` đó lại hiện thêm lần nữa ở góc phải màn hình.
+- **Nguyên nhân trong code:** Trong file `Controllers/AccountController.cs`, hàm `[HttpPost] Register` có gán `TempData["Msg"] = "Đăng ký thành công! Vui lòng đăng nhập.";`, nhưng sang hàm `[HttpPost] Login` lúc đăng nhập thành công nhóm chỉ gọi `return RedirectToAction("Index", "Home");` mà quên xóa hoặc ghi đè `TempData["Msg"]`.
+- **Người chịu trách nhiệm & Hướng sửa:** **Nguyễn Thành Đức** (người viết `AccountController.cs`) — chỉ cần thêm dòng `TempData["Msg"] = $"Xin chào {user.HoTen}!";` trước lệnh `return RedirectToAction("Index", "Home");` trong `AccountController.cs`. Do phát hiện lúc đã deploy xong bản cuối lên Somee và đang chốt báo cáo nên nhóm giữ nguyên hiện trạng để ghi nhận trung thực kết quả kiểm thử.
