@@ -144,6 +144,7 @@ namespace ChronoWatch.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            // if (User.IsInRole(AppRoles.Admin))
             GioHang.Clear(HttpContext.Session);
             HttpContext.Session.Clear();
             await HttpContext.SignOutAsync(Scheme);
