@@ -83,11 +83,18 @@ namespace ChronoWatch.Controllers
             await DangNhap(user, model.GhiNho);
             _logger.LogInformation("Người dùng {Username} (Role: {Role}) đã đăng nhập từ {Ip}.", user.TenDangNhap, user.VaiTro, ip);
 
+            // Ghi đè TempData để không bị lặp thông báo "Đăng ký thành công" từ trang Register
+            TempData["Msg"] = $"Xin chào, {user.HoTen}!";
+
+            // Nếu là Admin đăng nhập thì xóa giỏ hàng tạm (nếu có) trên trình duyệt
+            if (user.VaiTro == AppRoles.Admin)
+            {
+                GioHang.Clear(HttpContext.Session);
+                return RedirectToAction("Index", "Home", new { area = "Admin" });
+            }
+
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                 return LocalRedirect(model.ReturnUrl);
-
-            if (user.VaiTro == "Admin")
-                return RedirectToAction("Index", "Home", new { area = "Admin" });
 
             return RedirectToAction("Index", "Home");
         }
@@ -137,7 +144,10 @@ namespace ChronoWatch.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
         {
+            GioHang.Clear(HttpContext.Session);
+            HttpContext.Session.Clear();
             await HttpContext.SignOutAsync(Scheme);
+            TempData["Msg"] = "Đã đăng xuất tài khoản.";
             return RedirectToAction("Index", "Home");
         }
 

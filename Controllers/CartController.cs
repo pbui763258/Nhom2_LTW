@@ -13,13 +13,37 @@ namespace ChronoWatch.Controllers
     {
         private readonly ChronoDbContext _db;
         private readonly ILogger<CartController> _log;
-        public CartController(ChronoDbContext db, ILogger<CartController> log) { _db = db; _log = log; }
 
-        public async Task<IActionResult> Index() => View(await LayGio());
+        public CartController(ChronoDbContext db, ILogger<CartController> log)
+        {
+            _db = db;
+            _log = log;
+        }
+
+        private bool LaAdmin => User.IsInRole(AppRoles.Admin);
+
+        public async Task<IActionResult> Index()
+        {
+            if (LaAdmin)
+            {
+                TempData["Err"] = "Tài khoản quản trị viên không sử dụng chức năng giỏ hàng.";
+                return RedirectToAction("Index", "Home", new { area = "Admin" });
+            }
+            return View(await LayGio());
+        }
 
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(int id, int sl = 1)
         {
+            if (LaAdmin)
+            {
+                const string errAdmin = "Tài khoản Admin không thể thêm sản phẩm vào giỏ hàng.";
+                if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                    return Json(new { ok = false, count = 0, err = errAdmin });
+                TempData["Err"] = errAdmin;
+                return this.QuayLai("Index", "Home");
+            }
+
             var d = await _db.DongHos.AsNoTracking().FirstOrDefaultAsync(x => x.MaDh == id && x.TrangThai == 1);
             if (d == null) return NotFound();
 
@@ -50,6 +74,8 @@ namespace ChronoWatch.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult Update(int id, int sl)
         {
+            if (LaAdmin) return RedirectToAction("Index", "Home", new { area = "Admin" });
+
             var gio = GioHang.Get(HttpContext.Session);
             if (gio.ContainsKey(id))
             {
@@ -62,12 +88,14 @@ namespace ChronoWatch.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public IActionResult Remove(int id)
         {
+            if (LaAdmin) return RedirectToAction("Index", "Home", new { area = "Admin" });
+
             var gio = GioHang.Get(HttpContext.Session);
             if (gio.Remove(id)) GioHang.Save(HttpContext.Session, gio);
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize]
+        [Authorize(Roles = AppRoles.KhachHang)]
         public async Task<IActionResult> Checkout()
         {
             var gio = await LayGio();
@@ -75,8 +103,7 @@ namespace ChronoWatch.Controllers
             return View(new CheckoutViewModel { HoTenNhan = User.FindFirst("HoTen")?.Value ?? "", Cart = gio });
         }
 
-        // nut = "apdung": chỉ tính lại giảm giá để khách xem trước; nut khác: xác nhận và lưu đơn.
-        [Authorize, HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = AppRoles.KhachHang), HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Checkout(CheckoutViewModel vm, string? nut)
         {
             var gio = await LayGio();
@@ -107,9 +134,8 @@ namespace ChronoWatch.Controllers
             if (!ModelState.IsValid) return View(vm);
 
             var maTk = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            await using var tx = await _db.Database.BeginTransactionAsync();   // chưa Commit thì tự rollback khi thoát
+            await using var tx = await _db.Database.BeginTransactionAsync();   
 
-            // Trừ tồn kho bằng một câu UPDATE có điều kiện: hai khách mua cùng lúc không thể làm tồn kho âm.
             foreach (var l in gio.Lines)
             {
                 var ma = l.Sp.MaDh; var sl = l.Sl;
@@ -140,7 +166,7 @@ namespace ChronoWatch.Controllers
                 PhuongThucTt = vm.PhuongThucTt,
                 MaGiamGia = g?.Ma,
                 TienGiam = vm.TienGiam,
-                TongTien = gio.Tong - vm.TienGiam,   // TongTien là số khách phải trả (đã trừ giảm giá)
+                TongTien = gio.Tong - vm.TienGiam,   
                 TrangThaiThanhToan = 0,
                 TrangThai = 0
             };
@@ -167,7 +193,6 @@ namespace ChronoWatch.Controllers
             return RedirectToAction("Details", "DonHang", new { id = don.MaDon });
         }
 
-        // Đọc giỏ trong Session, đối chiếu DB: bỏ sản phẩm ngừng bán, chặn số lượng vượt tồn kho.
         private async Task<CartViewModel> LayGio()
         {
             var gio = GioHang.Get(HttpContext.Session);
