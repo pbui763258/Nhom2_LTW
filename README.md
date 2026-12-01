@@ -49,7 +49,7 @@ Mật khẩu băm PBKDF2 (`Services/PasswordHasher.cs`), tự động khóa tạ
 | Vai trò | Tên đăng nhập | Mật khẩu test |
 | --- | --- | --- |
 | Admin | `admin` | `Admin@123` |
-| Khách | `kh` | `Kh@123456` |
+| Khách | `test1` | `test123` |
 
 ## 5. Cấu trúc thư mục
 
