@@ -15,16 +15,19 @@
             var daThich = (HashSet<int>?)Context.Items["yt"] ?? new HashSet<int>();
             var thich = daThich.Contains(Model.MaDh);
         }
-        @if (User.Identity?.IsAuthenticated == true)
+        @if (!User.IsInRole(AppRoles.Admin))
         {
-            <form asp-controller="YeuThich" asp-action="Toggle" method="post" class="position-absolute bottom-0 end-0 m-3 z-2">
-                <input type="hidden" name="id" value="@Model.MaDh" />
-                <button type="submit" class="btn btn-light btn-sm rounded-circle shadow p-0 d-inline-flex align-items-center justify-content-center @(thich ? "text-danger" : "text-body-secondary")" style="width:34px;height:34px" aria-label="@(thich ? "Bỏ yêu thích" : "Thêm vào yêu thích")" title="@(thich ? "Bỏ yêu thích" : "Thêm vào yêu thích")"><svg width="18" height="18" viewBox="0 0 24 24" fill="@(thich ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
-            </form>
-        }
-        else
-        {
-            <a class="btn btn-light btn-sm rounded-circle shadow p-0 d-inline-flex align-items-center justify-content-center @(thich ? "text-danger" : "text-body-secondary") position-absolute bottom-0 end-0 m-3 z-2" style="width:34px;height:34px" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" aria-label="Đăng nhập để yêu thích" title="Đăng nhập để yêu thích"><svg width="18" height="18" viewBox="0 0 24 24" fill="@(thich ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></a>
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="YeuThich" asp-action="Toggle" method="post" class="position-absolute bottom-0 end-0 m-3 z-2">
+                    <input type="hidden" name="id" value="@Model.MaDh" />
+                    <button type="submit" class="btn btn-light btn-sm rounded-circle shadow p-0 d-inline-flex align-items-center justify-content-center @(thich ? "text-danger" : "text-body-secondary")" style="width:34px;height:34px" aria-label="@(thich ? "Bỏ yêu thích" : "Thêm vào yêu thích")" title="@(thich ? "Bỏ yêu thích" : "Thêm vào yêu thích")"><svg width="18" height="18" viewBox="0 0 24 24" fill="@(thich ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-light btn-sm rounded-circle shadow p-0 d-inline-flex align-items-center justify-content-center @(thich ? "text-danger" : "text-body-secondary") position-absolute bottom-0 end-0 m-3 z-2" style="width:34px;height:34px" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" aria-label="Đăng nhập để yêu thích" title="Đăng nhập để yêu thích"><svg width="18" height="18" viewBox="0 0 24 24" fill="@(thich ? "currentColor" : "none")" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></a>
+            }
         }
         <button type="button" class="btn btn-light btn-sm rounded-pill shadow position-absolute bottom-0 start-50 mb-3 px-3 z-2 quick-btn" data-quickview="@Url.Action("QuickView", "Shop", new { id = Model.MaDh })">Xem nhanh</button>
         <div class="position-absolute top-0 start-0 m-3 d-flex flex-column align-items-start gap-1">
@@ -50,10 +53,18 @@
             </div>
             @if (tietKiem > 0) { <div class="small text-success">Tiết kiệm @DongHo.Money(tietKiem)</div> }
             else { <div class="small">&nbsp;</div> }
-            <form asp-controller="Cart" asp-action="Add" method="post" class="position-relative z-2 mt-2">
-            <input type="hidden" name="id" value="@Model.MaDh" />
-            <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill" disabled="@(!conHang)">Thêm vào giỏ</button>
-            </form>
+            @if (User.IsInRole(AppRoles.Admin))
+            {
+                <a asp-area="Admin" asp-controller="DongHo" asp-action="Edit" asp-route-id="@Model.MaDh"
+                   class="btn btn-outline-secondary btn-sm w-100 rounded-pill position-relative z-2 mt-2">Quản lý sản phẩm</a>
+            }
+            else
+            {
+                <form asp-controller="Cart" asp-action="Add" method="post" class="position-relative z-2 mt-2">
+                    <input type="hidden" name="id" value="@Model.MaDh" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill" disabled="@(!conHang)">Thêm vào giỏ</button>
+                </form>
+            }
         </div>
     </div>
 </article>
